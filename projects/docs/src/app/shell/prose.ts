@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PrLink } from 'ngx-primer/link';
 
 /** A piece of a paragraph: plain text, inline code, or a link. */
 export type InlineSegment =
@@ -37,7 +38,7 @@ export function parseInline(text: string): InlineSegment[] {
 /** Renders paragraphs of text with inline markup (see `parseInline`). */
 @Component({
   selector: 'app-prose',
-  imports: [RouterLink],
+  imports: [PrLink, RouterLink],
   template: `
     @for (paragraph of parsed(); track $index) {
       <p>
@@ -47,10 +48,10 @@ export function parseInline(text: string): InlineSegment[] {
               <code>{{ segment.text }}</code>
             }
             @case ('link') {
-              <a [href]="segment.href">{{ segment.text }}</a>
+              <a prLink inline [href]="segment.href">{{ segment.text }}</a>
             }
             @case ('route') {
-              <a [routerLink]="segment.path">{{ segment.text }}</a>
+              <a prLink inline [routerLink]="segment.path">{{ segment.text }}</a>
             }
             @default {
               <!-- A span, so template whitespace never adds spaces between segments. -->

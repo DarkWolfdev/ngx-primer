@@ -1,0 +1,27 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Heading/Heading.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Heading/Heading.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.Heading` -> `.pr-Heading`.
+ */
+:where(.pr-Heading) {
+  margin: 0;
+  font-size: var(--text-title-size-large);
+  font-weight: var(--base-text-weight-semibold);
+
+  &:where([data-variant='large']) {
+    font: var(--text-title-shorthand-large);
+  }
+
+  &:where([data-variant='medium']) {
+    font: var(--text-title-shorthand-medium);
+  }
+
+  &:where([data-variant='small']) {
+    font: var(--text-title-shorthand-small);
+  }
+}
