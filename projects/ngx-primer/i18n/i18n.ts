@@ -22,6 +22,14 @@ export interface PrI18nStrings {
     /** Announced to screen readers while a Button is loading. Instance input: `loadingAnnouncement`. */
     readonly loadingAnnouncement: string;
   };
+  readonly checkboxGroup: {
+    /** Read by screen readers after the label of a required CheckboxGroup. Instance input: `requiredSrText`. */
+    readonly requiredSrText: string;
+  };
+  readonly radioGroup: {
+    /** Read by screen readers after the label of a required RadioGroup. Instance input: `requiredSrText`. */
+    readonly requiredSrText: string;
+  };
   readonly spinner: {
     /** Text screen readers read for a Spinner. Instance input: `srText`. */
     readonly srText: string;
@@ -37,6 +45,8 @@ export type PrI18nOverrides = {
 export const PR_I18N_DEFAULTS: PrI18nStrings = {
   banner: { dismissLabel: 'Dismiss banner' },
   button: { loadingAnnouncement: 'Loading' },
+  checkboxGroup: { requiredSrText: ', required' },
+  radioGroup: { requiredSrText: ', required' },
   spinner: { srText: 'Loading' },
 };
 

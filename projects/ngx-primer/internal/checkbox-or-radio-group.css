@@ -1,0 +1,97 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/CheckboxOrRadioGroup/CheckboxOrRadioGroup.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/CheckboxOrRadioGroup/CheckboxOrRadioGroup.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The look of a CheckboxGroup and a RadioGroup: fieldset, legend, label, Caption, and the stack of
+ * Form Controls.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.X` -> `.pr-CheckboxOrRadioGroup-X` (the module
+ *   has no root class).
+ * - Added after the module:
+ *   - the host element (`<pr-checkbox-group>`, `<pr-radio-group>`) is a block, like the `<div>`
+ *     Primer React renders around the fieldset.
+ *   - the label of a required group lays out its text and the `*` as a row: Primer React wraps
+ *     them in a horizontal `Stack` without gap.
+ *   - the Caption follows the legend instead of sitting in it, so that it can describe the group
+ *     through `aria-describedby`, as primer.style asks. It stays inline, in a block container
+ *     that takes over the legend's bottom margin, so the group looks as in Primer React.
+ */
+.pr-CheckboxOrRadioGroup-Body {
+  display: flex;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  flex-direction: column;
+
+  & > * + * {
+    margin-top: var(--base-size-8);
+  }
+}
+
+.pr-CheckboxOrRadioGroup-GroupFieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+
+  &:where([data-validation]) {
+    margin-bottom: var(--base-size-8);
+  }
+}
+
+.pr-CheckboxOrRadioGroup-GroupLegend {
+  padding: 0;
+
+  &:where([data-legend-visible]) {
+    margin-bottom: var(--base-size-8);
+  }
+}
+
+.pr-CheckboxOrRadioGroup-CheckboxOrRadioGroupCaption {
+  font-size: var(--text-body-size-medium);
+  color: var(--fgColor-muted);
+}
+
+.pr-CheckboxOrRadioGroup-RadioGroupLabel {
+  display: block;
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+
+  &:where([data-label-disabled]) {
+    color: var(--fgColor-muted);
+  }
+}
+
+.pr-CheckboxOrRadioGroup-GroupLabelChildren {
+  margin-right: var(--base-size-8);
+}
+
+/* ngx-primer: the host element, which stands for Primer React's wrapping <div>. */
+.pr-CheckboxOrRadioGroup {
+  display: block;
+}
+
+/* ngx-primer: Primer React's `<Stack direction="horizontal" gap="none">` in a required label. */
+.pr-CheckboxOrRadioGroup-RequiredLabel {
+  display: flex;
+  flex-flow: row;
+  align-items: stretch;
+  align-content: flex-start;
+}
+
+/*
+ * ngx-primer: the container of the Caption, after the legend (Primer React renders the Caption
+ * inside the legend, above the legend's bottom margin).
+ */
+.pr-CheckboxOrRadioGroup-GroupLegend:where([data-legend-visible]):where(
+    :has(+ .pr-CheckboxOrRadioGroup-CaptionContainer)
+  ) {
+  margin-bottom: 0;
+}
+
+.pr-CheckboxOrRadioGroup-GroupLegend:where([data-legend-visible]) + .pr-CheckboxOrRadioGroup-CaptionContainer {
+  margin-bottom: var(--base-size-8);
+}

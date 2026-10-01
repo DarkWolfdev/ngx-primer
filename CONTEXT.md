@@ -61,11 +61,11 @@ The form element inside a Form Control: a native `<input>`, `<textarea>`, or `<s
 _Avoid_: control (Angular's form model), input (only one kind of Field)
 
 **Caption**:
-Help text below the label of a Form Control.
+Help text below the label of a Form Control, a CheckboxGroup, or a RadioGroup.
 _Avoid_: hint, description, help text
 
 **Validation Message**:
-The success or error message of a Form Control.
+The success or error message of a Form Control, a CheckboxGroup, or a RadioGroup.
 _Avoid_: error, error message
 
 **Leading Visual / Trailing Visual**:
