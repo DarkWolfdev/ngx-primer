@@ -17,6 +17,11 @@ import { ThemeSwitcher } from './theme-switcher';
         <h2 class="nav-heading">Guides</h2>
         <ul>
           <li>
+            <a routerLink="/getting-started" routerLinkActive ariaCurrentWhenActive="page"
+              >Getting started</a
+            >
+          </li>
+          <li>
             <a routerLink="/theming" routerLinkActive ariaCurrentWhenActive="page">Theming</a>
           </li>
           <li>

@@ -28,6 +28,11 @@ export const routes: Routes = [
     component: Shell,
     children: [
       { path: '', component: Home, title: SITE },
+      {
+        path: 'getting-started',
+        loadComponent: () => import('./guides/getting-started').then((m) => m.GettingStartedPage),
+        title: `Getting started – ${SITE}`,
+      },
       { path: 'theming', component: ThemingPage, title: `Theming – ${SITE}` },
       { path: 'localization', component: LocalizationPage, title: `Localization – ${SITE}` },
       {
