@@ -1,0 +1,1 @@
+export { PrLink } from './link';
