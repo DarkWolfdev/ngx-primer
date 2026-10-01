@@ -1,0 +1,178 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/FormControl/FormControl.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/FormControl/FormControl.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The `pr-form-control` host carries the layout class.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed. The module has no root class:
+ *   `.ControlHorizontalLayout` -> `.pr-FormControl-ControlHorizontalLayout`,
+ *   `.ControlVerticalLayout` -> `.pr-FormControl-ControlVerticalLayout`, `.ControlChoiceInputs` ->
+ *   `.pr-FormControl-ControlChoiceInputs`, `.LabelContainer` -> `.pr-FormControl-LabelContainer`,
+ *   `.LeadingVisual` -> `.pr-FormControl-LeadingVisual`.
+ */
+.pr-FormControl-ControlHorizontalLayout {
+  display: flex;
+
+  &:where([data-has-leading-visual]) {
+    align-items: center;
+  }
+}
+
+.pr-FormControl-ControlVerticalLayout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  & > *:not(label) + * {
+    margin-top: var(--base-size-4);
+  }
+
+  &[data-has-label] > * + * {
+    margin-top: var(--base-size-4);
+  }
+}
+
+.pr-FormControl-ControlChoiceInputs > input {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+.pr-FormControl-LabelContainer {
+  > * {
+    /* stylelint-disable-next-line primer/spacing */
+    padding-left: var(--stack-gap-condensed);
+  }
+
+  > label {
+    font-weight: var(--base-text-weight-normal);
+  }
+}
+
+.pr-FormControl-LeadingVisual {
+  margin-left: var(--base-size-8);
+  color: var(--fgColor-muted);
+
+  &:where([data-disabled]) {
+    color: var(--control-fgColor-disabled);
+  }
+
+  > * {
+    min-width: var(--text-body-size-large);
+    min-height: var(--text-body-size-large);
+    fill: currentColor;
+  }
+
+  > *:where([data-has-caption]) {
+    min-width: var(--base-size-24);
+    min-height: var(--base-size-24);
+  }
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/FormControl/FormControlCaption.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/FormControl/FormControlCaption.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.Caption` -> `.pr-FormControlCaption` (the
+ *   `pr-form-control-caption` host).
+ */
+.pr-FormControlCaption {
+  display: block;
+  font-size: var(--text-body-size-small);
+  color: var(--fgColor-muted);
+
+  &:where([data-control-disabled]) {
+    color: var(--control-fgColor-disabled);
+  }
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/FormControl/FormControlLeadingVisual.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/FormControl/FormControlLeadingVisual.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.LeadingVisual` -> `.pr-FormControlLeadingVisual`
+ *   (the `pr-form-control-leading-visual` host; FormControl.module.css has a `.LeadingVisual` of
+ *   its own, see above).
+ */
+.pr-FormControlLeadingVisual {
+  --leadingVisual-size: 16px;
+
+  color: var(--fgColor-default);
+  display: flex;
+  align-items: center;
+
+  &:where([data-control-disabled]) {
+    color: var(--control-fgColor-disabled);
+  }
+
+  & > * {
+    min-width: var(--leadingVisual-size);
+    min-height: var(--leadingVisual-size);
+    fill: currentColor;
+  }
+
+  &:where([data-has-caption]) {
+    --leadingVisual-size: 24px;
+  }
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/InputLabel.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/InputLabel.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The Form Control's label (`<label prFormControlLabel>`).
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Label` -> `.pr-InputLabel`, `.RequiredText` ->
+ *   `.pr-InputLabel-RequiredText`.
+ * - The 1px sizes of the visually hidden label are exempt from our size-unit rule.
+ */
+.pr-InputLabel {
+  display: block;
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+  color: var(--fgColor-default);
+  cursor: pointer;
+  align-self: flex-start;
+
+  &:where([data-control-disabled]) {
+    color: var(--control-fgColor-disabled);
+    cursor: not-allowed;
+  }
+
+  &:where([data-visually-hidden]) {
+    position: absolute;
+    /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+    width: 1px;
+    /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+    height: 1px;
+    padding: 0;
+    /* stylelint-disable-next-line primer/spacing */
+    margin: -1px;
+    overflow: hidden;
+    /* stylelint-disable-next-line property-no-deprecated */
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+    clip-path: inset(50%);
+  }
+}
+
+.pr-InputLabel-RequiredText {
+  display: flex;
+  column-gap: var(--base-size-4);
+}
