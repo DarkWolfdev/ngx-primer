@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormControl,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { FormField, disabled, form } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
@@ -117,6 +123,42 @@ describe('PrTextInput', () => {
     });
   });
 
+  it('follows a bound disabled attribute', async () => {
+    const { rerender } = await render(`<input prTextInput [disabled]="busy" aria-label="Name" />`, {
+      imports: [PrTextInput],
+      componentProperties: { busy: true },
+    });
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toBeDisabled();
+
+    await rerender({ componentProperties: { busy: false } });
+    expect(input).toBeEnabled();
+  });
+
+  it('follows a bound required attribute', async () => {
+    const { rerender } = await render(
+      `<input prTextInput [required]="mandatory" aria-label="Name" />`,
+      { imports: [PrTextInput], componentProperties: { mandatory: true } },
+    );
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toBeRequired();
+
+    await rerender({ componentProperties: { mandatory: false } });
+    expect(input).not.toBeRequired();
+  });
+
+  it('keeps an id, also a bound one', async () => {
+    const { rerender } = await render(`<input prTextInput [id]="fieldId" aria-label="Name" />`, {
+      imports: [PrTextInput],
+      componentProperties: { fieldId: 'name' as string | undefined },
+    });
+    const input = screen.getByRole('textbox', { name: 'Name' });
+    expect(input).toHaveAttribute('id', 'name');
+
+    await rerender({ componentProperties: { fieldId: undefined } });
+    expect(input).not.toHaveAttribute('id');
+  });
+
   it('adds its styles to the document exactly once', async () => {
     await render(
       `<input prTextInput aria-label="First" /><input prTextInput size="small" aria-label="Second" />`,
@@ -187,6 +229,31 @@ describe('PrTextInput', () => {
 
       name.enable();
       expect(input).toBeEnabled();
+    });
+
+    it('is disabled when the control starts disabled', async () => {
+      const name = new FormControl({ value: 'Mona', disabled: true });
+      await render(`<input prTextInput [formControl]="name" aria-label="Name" />`, {
+        imports: [PrTextInput, ReactiveFormsModule],
+        componentProperties: { name },
+      });
+
+      expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled();
+    });
+
+    it('sets aria-required while the control has a required validator', async () => {
+      const name = new FormControl('', Validators.required);
+      const { fixture } = await render(
+        `<input prTextInput [formControl]="name" aria-label="Name" />`,
+        { imports: [PrTextInput, ReactiveFormsModule], componentProperties: { name } },
+      );
+      const input = screen.getByRole('textbox', { name: 'Name' });
+      expect(input).toHaveAttribute('aria-required', 'true');
+
+      name.clearValidators();
+      name.updateValueAndValidity();
+      await fixture.whenStable();
+      expect(input).not.toHaveAttribute('aria-required');
     });
 
     it('marks the control as touched when the input loses focus', async () => {
