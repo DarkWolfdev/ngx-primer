@@ -1,6 +1,6 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  type AfterViewChecked,
+  afterEveryRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -101,7 +101,7 @@ export type PrSelectSize = 'small' | 'medium' | 'large';
     '[attr.aria-invalid]': "field.ariaInvalid() ?? 'false'",
   },
 })
-export class PrSelect implements AfterViewChecked {
+export class PrSelect {
   /** The select's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -160,10 +160,14 @@ export class PrSelect implements AfterViewChecked {
   constructor() {
     loadStyles(PrTextInputWrapperStyles);
     loadStyles(PrSelectStyles);
+    // Browser only (render hooks never run on the server), after every render: the form value
+    // of Reactive and Template-driven Forms is not a signal, so an `afterRenderEffect` would
+    // miss its changes.
+    afterEveryRender({ write: () => this.selectPlaceholderWithoutChoice() });
   }
 
-  ngAfterViewChecked(): void {
-    if (!this.browser) return;
+  /** Selects the placeholder option while there is no choice (see below). */
+  private selectPlaceholderWithoutChoice(): void {
     const placeholder = this.placeholderOption()?.nativeElement;
     const added = placeholder !== this.checkedPlaceholder;
     this.checkedPlaceholder = placeholder;
@@ -191,7 +195,7 @@ export class PrSelect implements AfterViewChecked {
   /**
    * In the server HTML, the placeholder carries `selected` while there is no choice: the
    * browser shows it before hydration, also when it is disabled. An option the app marks with
-   * `selected` comes later and wins. In the browser, `ngAfterViewChecked` takes over.
+   * `selected` comes later and wins. In the browser, `selectPlaceholderWithoutChoice` takes over.
    */
   protected selectedOnServer(): boolean {
     return !this.browser && (!this.ngControl || isEmpty(this.ngControl.value));

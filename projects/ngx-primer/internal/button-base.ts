@@ -1,16 +1,14 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   DestroyRef,
   Directive,
-  effect,
   ElementRef,
   HostAttributeToken,
   inject,
   input,
-  PLATFORM_ID,
   Renderer2,
   untracked,
 } from '@angular/core';
@@ -172,9 +170,7 @@ export abstract class PrButtonBase {
       { capture: true },
     );
     inject(DestroyRef).onDestroy(stopListening);
-    if (isPlatformBrowser(inject(PLATFORM_ID))) {
-      this.announceLoading();
-    }
+    this.announceLoading();
   }
 
   private swallowClickWhileLoading(event: Event): void {
@@ -183,12 +179,16 @@ export abstract class PrButtonBase {
     event.stopImmediatePropagation();
   }
 
+  /**
+   * Browser only: the render hooks below never run on the server, so the live region (a DOM node
+   * and a timer) is only touched in the browser.
+   */
   private announceLoading(): void {
     const region = inject(PrLiveRegion);
     afterNextRender(() => region.prepare());
     let wasLoading: boolean | undefined;
     let announced: string | undefined;
-    effect(() => {
+    afterRenderEffect(() => {
       const loading = this.loading();
       const text = this.loadingText();
       untracked(() => {

@@ -491,7 +491,8 @@ describe('PrButton', () => {
 
       await setLoading(false);
 
-      expect(liveRegion()).toBeEmptyDOMElement();
+      // The region is touched after rendering (browser-only render hook), not during it.
+      await vi.waitFor(() => expect(liveRegion()).toBeEmptyDOMElement());
     });
 
     it('does not announce a Button that is already loading when it appears', async () => {

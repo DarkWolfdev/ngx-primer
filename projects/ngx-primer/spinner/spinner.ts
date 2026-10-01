@@ -1,13 +1,10 @@
-import { isPlatformBrowser } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
-  inject,
   input,
-  PLATFORM_ID,
   signal,
   ViewEncapsulation,
 } from '@angular/core';
@@ -128,11 +125,10 @@ export class PrSpinner {
 
   constructor() {
     loadStyles(PrVisuallyHiddenStyles);
-    if (!isPlatformBrowser(inject(PLATFORM_ID))) {
-      return;
-    }
+    // Browser only: render hooks never run on the server, so `matchMedia`, `performance`, and the
+    // delay timer stay out of server rendering (a delayed Spinner renders nothing there).
     afterNextRender(() => this.syncDelay.set(computeSyncDelay()));
-    effect((onCleanup) => {
+    afterRenderEffect((onCleanup) => {
       const delay = delayInMs(this.delay());
       if (delay === 0 || this.waited()) {
         return;
