@@ -1,0 +1,9 @@
+{
+  "component": "Octicon",
+  "status": "experimental",
+  "reference": "https://primer.style/octicons/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "deprecated",
+  "cssModules": [],
+  "metadata": ["octicon"]
+}

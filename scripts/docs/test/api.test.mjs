@@ -182,6 +182,10 @@ describe('extractApi', () => {
     ]);
   });
 
+  it('leaves out exports tagged @ignore', () => {
+    assert.ok(!api.other.some((other) => other.name === 'IGNORED_SAMPLE'));
+  });
+
   it('fails when a documented slot is not in the template', () => {
     assert.throws(
       () =>

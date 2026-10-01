@@ -7,3 +7,4 @@ export {
   provideSample,
 } from './sample';
 export type { PrSampleOptions, PrSampleTone } from './sample';
+export * from './generated';

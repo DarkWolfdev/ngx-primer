@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { findComponentDocs } from '../examples/component-docs';
@@ -15,11 +16,11 @@ const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
  * The docs page of one Component, `components/<slug>/`. Every Component page has the same
  * sections: facts from the Component's `port.json` (Status, Reference Implementation, Primer
  * status, Port Baseline), examples with code, the API generated from the library's code, and
- * accessibility notes.
+ * accessibility notes. A Component's docs can add sections after the examples (`sections`).
  */
 @Component({
   selector: 'app-component-page',
-  imports: [ApiReference, ExampleFrame, Prose, RouterLink],
+  imports: [ApiReference, ExampleFrame, NgComponentOutlet, Prose, RouterLink],
   template: `
     @if (docs(); as docs) {
       <h1>{{ docs.title }}</h1>
@@ -72,6 +73,13 @@ const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
           </section>
         }
       </section>
+
+      @for (section of docs.sections ?? []; track section.id) {
+        <section [attr.aria-labelledby]="section.id">
+          <h2 [id]="section.id">{{ section.title }}</h2>
+          <ng-container *ngComponentOutlet="section.component" />
+        </section>
+      }
 
       <section aria-labelledby="api">
         <h2 id="api">API</h2>

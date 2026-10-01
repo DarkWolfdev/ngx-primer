@@ -13,6 +13,9 @@
 //    * @slot [prLeadingVisual] - A visual before the label.
 //    */
 //
+// Exports tagged `@ignore` are left out (the generated Octicon constants: the Octicon page
+// lists them in its own overview).
+//
 // Reads only. Used by `registry.mjs`, which writes the result into the docs app.
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -147,6 +150,7 @@ function extractEntryPoint(checker, importPath, moduleSymbol) {
       exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
     const name = exported.getName();
     for (const declaration of symbol.declarations ?? []) {
+      if (ignored(declaration)) continue;
       const docs = documentation(checker, symbol, declaration);
       if (ts.isClassDeclaration(declaration)) {
         const decorator = angularDecorator(checker, declaration);
@@ -487,6 +491,19 @@ function documentation(checker, symbol, node) {
   const tag = ts.getJSDocDeprecatedTag(node);
   if (!tag) return { description };
   return { description, deprecated: ts.getTextOfJSDocComment(tag.comment)?.trim() ?? '' };
+}
+
+/**
+ * Whether a declaration (or, for a variable, its statement) carries an `@ignore` JSDoc tag.
+ *
+ * @param {ts.Node} node
+ */
+function ignored(node) {
+  const owner =
+    ts.isVariableDeclaration(node) && ts.isVariableDeclarationList(node.parent)
+      ? node.parent.parent
+      : node;
+  return ts.getJSDocTags(owner).some((tag) => tag.tagName.text === 'ignore');
 }
 
 /**

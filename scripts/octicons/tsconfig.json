@@ -1,0 +1,16 @@
+/* Type-checks the Octicon scripts and their Seam 3 tests from their JSDoc (`npm run typecheck`). Node runs them as plain ESM. */
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": true,
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["./**/*.mjs"],
+  "exclude": ["./test/fixtures/**"]
+}

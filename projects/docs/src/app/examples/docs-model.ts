@@ -26,6 +26,20 @@ export interface DocsExample {
 }
 
 /**
+ * An extra section of a Component page, shown after the examples, e.g. the Octicon page's
+ * searchable overview of all Octicons. Keep the component small: load anything heavy inside it
+ * with `@defer`, so it stays out of the docs' initial bundle.
+ */
+export interface DocsSection {
+  /** Id of the section's heading: lowercase letters, digits, and dashes. */
+  readonly id: string;
+  /** Heading (`h2`) of the section. */
+  readonly title: string;
+  /** Standalone component that renders the section's content below the heading. */
+  readonly component: Type<unknown>;
+}
+
+/**
  * The hand-written part of a Component page. One file per Component:
  * `component-docs/<entry point>/<entry point>.docs.ts`, exporting `docs`.
  *
@@ -34,6 +48,8 @@ export interface DocsExample {
  */
 export interface ComponentDocs {
   readonly examples: readonly DocsExample[];
+  /** Extra sections after the examples. Most Components have none. */
+  readonly sections?: readonly DocsSection[];
   /**
    * Accessibility notes, one paragraph each. Inline markup: `code`, [text](https://…) for
    * external links, [text](/components/<slug>) for links within the docs.

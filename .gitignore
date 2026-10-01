@@ -7,6 +7,10 @@
 /bazel-out
 /projects/docs/src/app/component-docs/registry.generated.ts
 
+# Octicon constants and the docs catalog, generated from @primer/octicons (npm run octicons)
+/projects/ngx-primer/octicons/icons.generated.ts
+/projects/docs/src/app/component-docs/octicons/octicon-catalog.generated.ts
+
 # Node
 /node_modules
 npm-debug.log
