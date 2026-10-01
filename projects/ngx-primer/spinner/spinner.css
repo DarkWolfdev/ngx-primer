@@ -1,0 +1,50 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Spinner/Spinner.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Spinner/Spinner.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Box` -> `.pr-Spinner` (the `pr-spinner` host),
+ *   `.SpinnerAnimation` -> `.pr-Spinner-SpinnerAnimation`.
+ * - The keyframes are global too: `rotate-keyframes` -> `pr-Spinner-rotate-keyframes`.
+ */
+.pr-Spinner {
+  display: inline-flex;
+}
+
+@keyframes pr-Spinner-rotate-keyframes {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.pr-Spinner-SpinnerAnimation {
+  animation: pr-Spinner-rotate-keyframes var(--base-duration-1000) var(--base-easing-linear) infinite;
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/VisuallyHidden/VisuallyHidden.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/VisuallyHidden/VisuallyHidden.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.VisuallyHidden` -> `.pr-VisuallyHidden`.
+ *   Spinner's screen reader text uses it, as Primer React's Spinner uses `VisuallyHidden`.
+ * - The 1px sizes are exempt from our size-unit rule.
+ */
+.pr-VisuallyHidden {
+  &:not(:focus):not(:active):not(:focus-within) {
+    position: absolute;
+    /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+    width: 1px;
+    /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+}
