@@ -1,0 +1,6 @@
+{
+  "component": "Banner",
+  "portBaseline": "1.0.0",
+  "cssModules": [{ "source": "Banner/Banner.module.css", "port": "banner.css" }],
+  "metadata": ["banner"]
+}

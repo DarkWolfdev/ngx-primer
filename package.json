@@ -9,9 +9,12 @@
     "build:docs": "ng build docs",
     "test": "ng test ngx-primer --watch=false",
     "test:watch": "ng test ngx-primer",
-    "lint": "npm run lint:ts && npm run lint:css && npm run format:check",
+    "lint": "npm run lint:ts && npm run lint:css && npm run lint:port && npm run format:check",
     "lint:ts": "ng lint",
     "lint:css": "stylelint \"projects/**/*.css\"",
+    "lint:port": "node scripts/port-drift/check.mjs",
+    "port:drift": "node scripts/port-drift/cli.mjs",
+    "test:port-drift": "node --test \"scripts/port-drift/**/*.test.mjs\"",
     "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

@@ -1,0 +1,6 @@
+{
+  "component": "Button",
+  "portBaseline": "38.40.0",
+  "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
+  "metadata": ["button"]
+}

@@ -107,12 +107,62 @@ The docs also offer a switcher for every Theme.
 
 - SemVer, `0.x` until the API is stable. Every user-facing change comes with a changeset.
 - Peer dependency `@angular/core ^22`. A new Angular major means a new ngx-primer major.
-- Each Component records its Port Baseline. A script reports **Port Drift**, meaning CSS and API changes in the Reference Implementation since then. Bring a Component up to date by porting the drift and moving its Port Baseline forward.
+- Each Component records its Port Baseline. A script reports **Port Drift**, meaning CSS and API changes in the Reference Implementation since then. See [Port Drift](#port-drift).
 - CI (GitHub Actions) runs:
   - lint, typecheck, tests, build
   - e2e, axe, screenshots
   - docs deploy
   - npm publish with provenance
+
+## Port Drift
+
+### The Port Manifest
+
+Every Component records what it was ported from in a `port.json` next to its sources, e.g. `projects/ngx-primer/button/port.json`:
+
+```json
+{
+  "component": "Button",
+  "portBaseline": "38.40.0",
+  "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
+  "metadata": ["button"]
+}
+```
+
+- `component`: the Component's name in the Reference Implementation.
+- `portBaseline`: the `@primer/react` version the Component was last ported from.
+- `cssModules`: each ported CSS Module, as its path below `packages/react/src/` in Primer React, and the file it was ported to, relative to `port.json`. A Component that reuses another Component's styles lists that module and file too (IconButton lists `Button/ButtonBase.module.css` and `../button/button.css`). Use `[]` if the Component has no styles.
+- `metadata`: the Component's ids in `@primer/react/generated/components.json`, Primer React's metadata file that documents the props. Use `[]` if it has none.
+
+`npm run lint` checks that the Port Manifest and the header comments of the ported CSS files agree: every listed CSS Module has a header in its ported file with the same source and Port Baseline, and every header is listed in a `port.json`.
+
+### Checking for Port Drift
+
+```sh
+npm run port:drift                                        # against the latest @primer/react
+npm run port:drift -- --target 38.41.0 --component Button # one version, one Component
+npm run port:drift -- --json                              # machine-readable report
+```
+
+The script downloads each Port Baseline and the target version of `@primer/react` from npm and reports, per Component:
+
+- changed or removed CSS Modules, as a diff of the source, including changes to the postcss mixins the module uses
+- new CSS Modules in the folder of a listed one
+- added, removed, and changed props (type, default value, required, deprecated), also for subcomponents, and changes to Primer's own status
+
+Components without changes are reported as "no drift". The script only reports; it never changes a file.
+
+### Bringing a Component up to date
+
+1. Run `npm run port:drift -- --component <Name> --target <version>`.
+2. Port every CSS change into the ported file with the same mechanical changes the file's header lists (prefixed classes, inlined mixins, …). Add a line to the header's "Port changes" if a change needs a new kind of adaptation.
+3. Port prop changes to the Component's inputs: names, Variants, Sizes, and default values. Behavior changes are built test-first, and user-facing changes get a changeset.
+4. Raise the Port Baseline to the target version in `port.json` and in every header of the Component's ported files (the `Port Baseline:` line and the URL). `npm run lint` fails until both agree.
+5. Run the script again. The Component now reports "no drift" for the target version.
+
+Raise the Port Baseline only once all drift up to that version is ported. A Component ported halfway keeps its old Port Baseline, so the rest of the drift stays visible.
+
+The script's own tests run offline against two small fixture packages: `npm run test:port-drift`.
 
 ## License
 

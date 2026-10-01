@@ -1,0 +1,6 @@
+{
+  "component": "Label",
+  "portBaseline": "1.0.0",
+  "cssModules": [{ "source": "Label/Label.module.css", "port": "label.css" }],
+  "metadata": ["label"]
+}

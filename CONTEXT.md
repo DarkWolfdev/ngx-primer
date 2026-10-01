@@ -85,3 +85,7 @@ _Avoid_: upstream version, source version
 **Port Drift**:
 The changes made to a Component in the Reference Implementation since its Port Baseline.
 _Avoid_: upstream diff, backlog
+
+**Port Manifest**:
+The machine-readable record of every Component's Port Baseline, the CSS Modules it ports, and its entries in the Reference Implementation's Component metadata: one `port.json` per Component, next to its sources.
+_Avoid_: port config, mapping

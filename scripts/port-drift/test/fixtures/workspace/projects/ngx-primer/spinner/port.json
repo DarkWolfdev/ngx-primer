@@ -1,0 +1,6 @@
+{
+  "component": "Spinner",
+  "portBaseline": "1.0.0",
+  "cssModules": [{ "source": "Spinner/Spinner.module.css", "port": "spinner.css" }],
+  "metadata": ["spinner"]
+}

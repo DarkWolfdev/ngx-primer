@@ -35,6 +35,9 @@ jobs:
       - name: Unit tests (Seam 1)
         run: npm test
 
+      - name: Port Drift script tests (Seam 3)
+        run: npm run test:port-drift
+
       - name: Build library
         run: npm run build:lib
 

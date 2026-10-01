@@ -1,0 +1,6 @@
+{
+  "component": "BaseStyles",
+  "portBaseline": "38.40.0",
+  "cssModules": [{ "source": "BaseStyles.module.css", "port": "base.css" }],
+  "metadata": []
+}
