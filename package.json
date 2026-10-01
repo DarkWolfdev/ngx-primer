@@ -22,7 +22,7 @@
     "port:drift": "node scripts/port-drift/cli.mjs",
     "test:port-drift": "node --test \"scripts/port-drift/**/*.test.mjs\"",
     "pretypecheck": "npm run docs:registry",
-    "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit && tsc -p e2e/tsconfig.json",
+    "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit && tsc -p e2e/tsconfig.json && tsc -p scripts/port-drift/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

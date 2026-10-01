@@ -32,14 +32,14 @@ Everything in the repo is written in English: code, comments, commit messages, d
 
 Requires Node.js 22.12 or later. Run `npm ci` once, then:
 
-| Command             | What it does                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------- |
-| `npm start`         | Serves the docs app.                                                                        |
-| `npm test`          | Runs the unit and component tests (Vitest, jsdom). `npm run test:watch` keeps them running. |
-| `npm run lint`      | ESLint, Stylelint, and Prettier (check only). `npm run format` fixes formatting.            |
-| `npm run typecheck` | Type-checks library, tests, and docs app, including templates.                              |
-| `npm run build:lib` | Builds the package into `dist/ngx-primer`, including the self-contained stylesheets.        |
-| `npm run build`     | Builds the library and the docs app.                                                        |
+| Command             | What it does                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm start`         | Serves the docs app.                                                                                          |
+| `npm test`          | Runs the unit and component tests (Vitest, jsdom). `npm run test:watch` keeps them running.                   |
+| `npm run lint`      | ESLint, Stylelint, and Prettier (check only). `npm run format` fixes formatting.                              |
+| `npm run typecheck` | Type-checks library, tests, and docs app (including templates), the Seam 2 specs, and the Port Drift scripts. |
+| `npm run build:lib` | Builds the package into `dist/ngx-primer`, including the self-contained stylesheets.                          |
+| `npm run build`     | Builds the library and the docs app.                                                                          |
 
 Layout of the library (`projects/ngx-primer`):
 

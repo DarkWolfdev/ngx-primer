@@ -116,7 +116,7 @@ export function fakeRegistry({ latest = '1.1.0', tamper } = {}) {
     const tarball = /^https:\/\/registry\.test\/@primer\/react\/-\/react-(.+)\.tgz$/.exec(url);
     if (tarball && versions.includes(tarball[1])) {
       const data = buildTarball(tarball[1]);
-      return new Response(tamper ? tamper(tarball[1], data) : data);
+      return new Response(new Uint8Array(tamper ? tamper(tarball[1], data) : data));
     }
     const doc = /^https:\/\/registry\.test\/@primer\/react\/([^/]+)$/.exec(url);
     if (doc) {
