@@ -1,0 +1,50 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Radio/Radio.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Radio/Radio.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * `<input type="radio" prRadio>` carries `.pr-Checkbox-Input` (the box shared with Checkbox,
+ * `ngx-primer/internal`, checkbox-shared.css) and `.pr-Radio`.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Radio` -> `.pr-Radio`.
+ * - postcss-mixins are expanded inline: `@mixin focusOutline 2px`
+ *   (packages/react/src/_postcss-mixins at the same version).
+ */
+.pr-Radio {
+  border-radius: var(--borderRadius-full, 100vh);
+  transition:
+    background-color,
+    border-color 80ms cubic-bezier(0.33, 1, 0.68, 1); /* checked -> unchecked - add 120ms delay to fully see animation-out */
+
+  &:where(:checked) {
+    /* stylelint-disable-next-line primer/colors */
+    background-color: var(--control-checked-fgColor-rest);
+
+    /* using bgColor here to avoid a border change in dark high contrast */
+    /* stylelint-disable-next-line primer/colors */
+    border-color: var(--control-checked-bgColor-rest);
+    border-width: var(--borderWidth-thicker);
+
+    &:disabled {
+      cursor: not-allowed;
+      /* stylelint-disable-next-line primer/colors */
+      background-color: var(--control-checked-fgColor-disabled);
+      /* stylelint-disable-next-line primer/colors */
+      border-color: var(--control-checked-bgColor-disabled);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-outline-color, var(--focus-outlineColor));
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  @media (forced-colors: active) {
+    background-color: canvastext;
+    border-color: canvastext;
+  }
+}

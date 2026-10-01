@@ -1,0 +1,12 @@
+{
+  "component": "Checkbox",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/checkbox/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "Checkbox/shared.module.css", "port": "../internal/checkbox-shared.css" },
+    { "source": "Checkbox/Checkbox.module.css", "port": "checkbox.css" }
+  ],
+  "metadata": ["checkbox"]
+}

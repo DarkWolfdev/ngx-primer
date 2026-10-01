@@ -25,3 +25,6 @@ export {
   type PrFormValidationStatus,
 } from './form-field';
 export { PrInputValidationStyles } from './input-validation';
+
+// Checkbox and Radio: the box both share (checkbox-shared.css).
+export { PrCheckboxSharedStyles } from './checkbox-shared';

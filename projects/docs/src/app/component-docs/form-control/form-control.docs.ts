@@ -1,12 +1,15 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, validate } from '@angular/forms/signals';
+import { PrCheckbox } from 'ngx-primer/checkbox';
 import {
   PrFormControl,
   PrFormControlCaption,
   PrFormControlLabel,
+  PrFormControlLeadingVisual,
   PrFormControlValidation,
 } from 'ngx-primer/form-control';
+import { MarkGithubIcon, PrOcticon } from 'ngx-primer/octicons';
 import { PrTextInput } from 'ngx-primer/text-input';
 import { ComponentDocs } from '../../examples/docs-model';
 
@@ -134,6 +137,42 @@ class FormControlSignalFormsExample {
   });
 }
 
+// A Checkbox or Radio switches the Form Control to the horizontal layout. Primer React's story
+// has a fourth, disabled Checkbox with a Caption; it is left out because the Caption of a
+// disabled field does not reach the contrast WCAG asks for.
+const leadingVisualTemplate = `<pr-form-control>
+  <input type="checkbox" prCheckbox />
+  <pr-form-control-leading-visual><pr-octicon [icon]="MarkGithubIcon" /></pr-form-control-leading-visual>
+  <label prFormControlLabel>Option one</label>
+</pr-form-control>
+<pr-form-control>
+  <input type="checkbox" prCheckbox />
+  <pr-form-control-leading-visual><pr-octicon [icon]="MarkGithubIcon" /></pr-form-control-leading-visual>
+  <label prFormControlLabel>Option two</label>
+  <pr-form-control-caption>This one has a caption</pr-form-control-caption>
+</pr-form-control>
+<pr-form-control>
+  <input type="checkbox" prCheckbox disabled />
+  <pr-form-control-leading-visual><pr-octicon [icon]="MarkGithubIcon" /></pr-form-control-leading-visual>
+  <label prFormControlLabel>Option three</label>
+</pr-form-control>`;
+@Component({
+  selector: 'app-form-control-leading-visual-example',
+  imports: [
+    PrFormControl,
+    PrFormControlLabel,
+    PrFormControlCaption,
+    PrFormControlLeadingVisual,
+    PrCheckbox,
+    PrOcticon,
+  ],
+  template: leadingVisualTemplate,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class FormControlLeadingVisualExample {
+  protected readonly MarkGithubIcon = MarkGithubIcon;
+}
+
 /** The template, followed by the class members it uses. */
 function withClass(template: string, members: string): string {
   return `${template}\n\n// In the component class:\n${members}`;
@@ -189,12 +228,20 @@ export const docs: ComponentDocs = {
       code: withClass(signalFormsTemplate, signalFormsClass),
       referenceStory: 'components-formcontrol-features--validation-example',
     },
+    {
+      id: 'leading-visual',
+      title: 'Checkboxes with a Leading Visual',
+      component: FormControlLeadingVisualExample,
+      code: leadingVisualTemplate,
+      referenceStory: 'components-formcontrol-features--with-leading-visual',
+    },
   ],
   accessibility: [
     "Every field needs a label. `<label prFormControlLabel>` is a native label: the Form Control points its `for` at the field, so the label text is the field's accessible name and a click on it focuses the field. Keep the label visible; hide it with `visuallyHidden` only where the purpose is obvious from the context, e.g. a search field next to its button.",
     'The Form Control lists the Validation Message and the Caption in the field\'s `aria-describedby`, so screen readers read them when the field gets focus. A Validation Message with `variant="error"` also sets `aria-invalid="true"` on the field. Render the Validation Message only while it applies, e.g. inside `@if`; the Form Control follows it.',
     'Unlike Primer React\'s `FormControl`, `<pr-form-control>` has no `required` and `disabled` inputs. It reads both from the field, so the form model stays the single source of truth: the label shows the required marker while the field has the `required` attribute, a required validator (Reactive Forms), or `required()` (Signal Forms), and the parts show the disabled look while the field is disabled by its attribute, `ngModel`, a disabled form control, or `disabled()`. A field that is required only through a validator gets `aria-required="true"`, so screen readers announce it as well.',
     'The required marker `*` is part of the label text by default. Pass `[requiredIndicator]="false"` to hide it from screen readers, or `requiredText` for another marker, e.g. "(required)". If you use the asterisk, explain it once at the top of the form.',
+    'A [Checkbox](/components/checkbox) or [Radio](/components/radio) switches the Form Control to the horizontal layout: the field first, then an optional Leading Visual, then the label and Caption. The Leading Visual is decorative; the label names the field. A single Checkbox or Radio shows no Validation Message, as in Primer React: validate the group instead.',
     'The field must be an ngx-primer form Directive such as `prTextInput`: the Form Control wires up only those.',
     "See Primer's [FormControl accessibility guidance](https://primer.style/product/components/form-control/accessibility/).",
   ],
