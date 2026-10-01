@@ -26,7 +26,7 @@ Everything in the repo is written in English: code, comments, commit messages, d
 - **Workspace:** Angular CLI with `projects/ngx-primer` (library, `ng-packagr`) and `projects/docs` (docs app).
 - **One secondary entry point per Component** (`ngx-primer/button`, `ngx-primer/form-control`, …).
   - In `0.x`, every Component lives under its final path. Its Status is only documented, so moving to `stable` never changes an import path.
-  - From `1.0` on, newly added Components with Status `experimental` live under `ngx-primer/experimental/…` until they become `stable`.
+  - From `1.0` on, newly added Components with Status `experimental` live under `ngx-primer/experimental/…` until they become `stable`. → [ADR 0004](docs/adr/0004-entry-points-in-0x.md)
 
 ## Development
 
@@ -63,7 +63,7 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 - **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`. See [Octicons](#octicons).
 - **Forms:**
   - Form Directives (`prTextInput`, …) add no `ControlValueAccessor` and no `value` or `checked` model: Reactive Forms, Template-driven Forms, and Signal Forms bind the native element through Angular's own value accessors and field binding. Components with a value of their own (RadioGroup) implement Signal Forms' `FormValueControl` (a `value` model, `touch` output, and `disabled`/`required` inputs), which all three kinds of forms bind without a `ControlValueAccessor`.
-  - `<pr-form-control>` wires its field to the label (`for`/`id`), the Caption and Validation Message (`aria-describedby`), and an error Validation Message (`aria-invalid`). It has no `required` and `disabled` inputs: it reads both from the field and its form binding, so the form model is the single source of truth.
+  - `<pr-form-control>` wires its field to the label (`for`/`id`), the Caption and Validation Message (`aria-describedby`), and an error Validation Message (`aria-invalid`). It has no `required` and `disabled` inputs: it reads both from the field and its form binding, so the form model is the single source of truth. → [ADR 0005](docs/adr/0005-form-control-reads-required-and-disabled-from-the-field.md)
   - A new form Directive joins the Form Control through the Field contract in `ngx-primer/internal` (`internal/field.ts`: `providePrField()`, the host directive `PrFieldHost`, and `PrFieldState`), without changes to the Form Control. The state is a `protected` member, so it stays out of the Directive's public API. `projects/ngx-primer/textarea/textarea.ts` is the reference.
   - `<pr-checkbox-group>` and `<pr-radio-group>` reach their Fields through the same contract (`PR_FIELD_GROUP`): a disabled group disables every Field in it, and an error Validation Message marks its Checkboxes invalid. A text Field inside a group keeps its own validation state.
 - **Built-in strings:** English defaults, overridable globally via `providePrimerI18n({...})` and per instance via an input.
