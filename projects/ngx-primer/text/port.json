@@ -1,0 +1,9 @@
+{
+  "component": "Text",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/text/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Text/Text.module.css", "port": "text.css" }],
+  "metadata": ["text"]
+}
