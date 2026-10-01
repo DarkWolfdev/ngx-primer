@@ -1,0 +1,12 @@
+{
+  "component": "CounterLabel",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/counter-label/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "CounterLabel/CounterLabel.module.css", "port": "counter-label.css" },
+    { "source": "VisuallyHidden/VisuallyHidden.module.css", "port": "counter-label.css" }
+  ],
+  "metadata": ["counter_label"]
+}

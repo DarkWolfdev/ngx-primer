@@ -1,0 +1,9 @@
+{
+  "component": "Avatar",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/avatar/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Avatar/Avatar.module.css", "port": "avatar.css" }],
+  "metadata": ["avatar"]
+}

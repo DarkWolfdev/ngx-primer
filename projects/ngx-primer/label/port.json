@@ -1,0 +1,9 @@
+{
+  "component": "Label",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/label/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Label/Label.module.css", "port": "label.css" }],
+  "metadata": ["label"]
+}
