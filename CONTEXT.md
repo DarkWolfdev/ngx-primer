@@ -73,8 +73,12 @@ An Octicon, Avatar, or similar placed before or after a Component's main content
 _Avoid_: icon slot, prefix/suffix
 
 **Trailing Action**:
-An Octicon at the very end of a Button, after its Trailing Visual, that hints at what the Button does, e.g. a triangle on a Button that opens a menu.
+The last item of a Button or a framed text field, after its Trailing Visual. On a Button, an Octicon that hints at what the Button does, e.g. a triangle on a Button that opens a menu. On a text field in a Frame, an IconButton that acts on the field, e.g. one that clears it.
 _Avoid_: trailing icon, dropdown arrow
+
+**Frame**:
+The element Component `<pr-text-input>` around an `<input prTextInput>` that adds a Leading Visual, Trailing Visual, or Trailing Action. The Frame draws the field's border, background, and focus ring; the input inside it is unstyled. A Field without a Frame is fully styled on its own.
+_Avoid_: wrapper (Primer React's name for its internal `<span>`)
 
 **Counter**:
 A count shown after a Button's label, rendered as a CounterLabel, e.g. the number of watchers.

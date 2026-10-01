@@ -8,6 +8,14 @@
     {
       "source": "internal/components/TextInputWrapper.module.css",
       "port": "../internal/text-input-wrapper.css"
+    },
+    {
+      "source": "internal/components/UnstyledTextInput.module.css",
+      "port": "text-input-frame.css"
+    },
+    {
+      "source": "internal/components/TextInputInnerAction.module.css",
+      "port": "text-input-frame.css"
     }
   ],
   "metadata": ["text_input"]
