@@ -16,7 +16,8 @@
     {
       "source": "internal/components/TextInputInnerAction.module.css",
       "port": "text-input-frame.css"
-    }
+    },
+    { "source": "Button/ButtonBase.module.css", "port": "../internal/button.css" }
   ],
   "metadata": ["text_input"]
 }
