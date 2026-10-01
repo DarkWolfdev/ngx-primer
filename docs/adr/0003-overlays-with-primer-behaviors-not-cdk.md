@@ -1,0 +1,3 @@
+# Overlays with @primer/behaviors and the native top layer instead of Angular CDK
+
+For overlays (Dialog, ActionMenu, Tooltip, SelectPanel, …) we use `@primer/behaviors` (focusZone, focusTrap, anchoredPosition) together with the native browser APIs `<dialog>` and `popover` for the top layer, not Angular CDK Overlay/A11y. The behaviors are dependency-free DOM code that Primer React itself uses, so keyboard, focus, and positioning match the Reference Implementation exactly. The native top layer replaces portals and z-index management. Angular CDK would be more idiomatic, but it differs from Primer's behavior in the details and would add a heavy extra dependency.

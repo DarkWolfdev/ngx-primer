@@ -1,0 +1,87 @@
+# Angular Primer
+
+A public Angular component library that recreates GitHub's design system Primer (https://primer.style/). Not affiliated with GitHub.
+
+## Language
+
+### Foundation
+
+**Primer**:
+GitHub's design system as a whole: guidelines, tokens, icons, and implementations. Never refers to our library.
+_Avoid_: Primer CSS (a single package that is now only minimally maintained)
+
+**Reference Implementation**:
+Primer React, the implementation our Components follow for names, variants, and behavior. When it conflicts with the guidelines on primer.style, the guidelines win.
+_Avoid_: template, original
+
+**Primitives**:
+Primer's design tokens (color, spacing, size, typography, motion) as named values. We adopt them unchanged and define none of our own.
+_Avoid_: variables, design variables
+
+**Theme**:
+A complete set of color-related Primitives, e.g. `light`, `dark`, `dark_dimmed`, `light_high_contrast`.
+_Avoid_: skin, palette
+
+**Color Mode**:
+The choice between light, dark, or auto (follow the system setting). A Color Mode selects between one light and one dark Theme.
+_Avoid_: Theme (a Color Mode is not a Theme)
+
+**Base Styles**:
+The global foundational styles (font, text color, line height, background) that all Components build on.
+_Avoid_: reset, global styles
+
+**Octicon**:
+An icon from GitHub's Octicons icon set.
+_Avoid_: icon (generic), glyph
+
+**Behavior**:
+Framework-independent interaction logic from Primer (focus zone, focus trap, anchored positioning) used by Components.
+_Avoid_: utility, helper
+
+### Components
+
+**Component**:
+A building block of the library that corresponds to the Component of the same name in the Reference Implementation (Button, Banner, FormControl, …).
+_Avoid_: widget, control
+
+**Variant**:
+The semantic flavor of a Component, e.g. `primary`, `danger`, `invisible` on Button.
+_Avoid_: type, kind, style
+
+**Size**:
+The size step of a Component (`small`, `medium`, `large`).
+_Avoid_: scale, dimension
+
+**Form Control**:
+The Component that binds an input together with its label, Caption, and Validation Message into one accessible unit. Distinct from Angular's `FormControl` in `@angular/forms`, which models a field's value.
+_Avoid_: form field, field wrapper
+
+**Caption**:
+Help text below the label of a Form Control.
+_Avoid_: hint, description, help text
+
+**Validation Message**:
+The success or error message of a Form Control.
+_Avoid_: error, error message
+
+**Leading Visual / Trailing Visual**:
+An Octicon, Avatar, or similar placed before or after a Component's main content.
+_Avoid_: icon slot, prefix/suffix
+
+**Status**:
+Our API stability promise for a Component: `experimental` (API may change) or `stable` (covered by SemVer). Independent of the status Primer itself assigns.
+_Avoid_: maturity, alpha/beta
+
+### Porting
+
+**Port**:
+The transfer of a Component from the Reference Implementation into our library, including styles and behavior.
+_Avoid_: migration, rewrite
+
+**Port Baseline**:
+The version of the Reference Implementation a Component was last ported from.
+_Avoid_: upstream version, source version
+
+**Port Drift**:
+The changes made to a Component in the Reference Implementation since its Port Baseline.
+_Avoid_: upstream diff, backlog

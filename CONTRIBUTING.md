@@ -1,0 +1,96 @@
+# Contributing to ngx-primer
+
+ngx-primer is an Angular port of GitHub's design system [Primer](https://primer.style/). It is not affiliated with GitHub.
+
+Before you start, read:
+
+- [`CONTEXT.md`](CONTEXT.md): the project's vocabulary. Name things in code, docs, and issues with its terms.
+- [`docs/adr/`](docs/adr/): the foundational decisions and why they were made.
+
+Everything in the repo is written in English: code, comments, commit messages, docs, and issues.
+
+## What we build and what we depend on
+
+- We build the **styling** and the **component API** natively in Angular.
+- We depend on Primer's framework-agnostic packages, each pinned to a major version:
+  - `@primer/primitives`: tokens and Themes
+  - `@primer/octicons`: icon data
+  - `@primer/behaviors`: interaction logic
+- The **Reference Implementation** is Primer React. Where it conflicts with the guidelines on primer.style, the guidelines win. → [ADR 0001](docs/adr/0001-primer-react-as-reference-port-styles.md)
+- Primer's patterns appear only as documentation examples.
+
+## Technical foundation
+
+- **Angular v22.** Standalone only, signals (`input()`, `output()`, `model()`), `OnPush`, zoneless-compatible, no NgModules.
+- **SSR- and hydration-safe** is a hard requirement: access browser APIs only inside `afterNextRender` / `afterRenderEffect`, and render the same markup on server and client.
+- **Workspace:** Angular CLI with `projects/ngx-primer` (library, `ng-packagr`) and `projects/docs` (docs app).
+- **One secondary entry point per Component** (`ngx-primer/button`, `ngx-primer/form-control`, …). Components with Status `experimental` live under `ngx-primer/experimental/…`.
+
+## API conventions
+
+- **Primer's vocabulary, Angular idioms.** Use Primer's Component names, Variants, Sizes, and input names (`variant`, `size`, `leadingVisual`, …).
+- **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
+- **Prefixes:** selectors use `pr` (`pr-form-control`, `prButton`), classes use `Pr` (`PrFormControl`, `PrButton`).
+- **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`.
+- **Forms:** form inputs support both `ControlValueAccessor` and Signal Forms (`FormValueControl` / `FormCheckboxControl`). `<pr-form-control>` wires the label, Caption, Validation Message, `required`, and `disabled` to its input (IDs, `aria-describedby`, `aria-invalid`).
+- **Built-in strings:** English defaults, overridable globally via `providePrimerI18n({...})` and per instance via an input.
+- **Overlays:** use `@primer/behaviors` with native `<dialog>` and `popover`. → [ADR 0003](docs/adr/0003-overlays-with-primer-behaviors-not-cdk.md)
+- **Status:** every Component is `experimental` or `stable`. A `stable` Component's API is covered by SemVer.
+
+## Styling and theming
+
+- **Port, don't invent.** Component styles are ported from Primer React's CSS Modules. Every ported file starts with a header comment naming its source path and `@primer/react` version (its **Port Baseline**).
+- **Mechanics:**
+  - styles ship with the Component, using `ViewEncapsulation.None`
+  - classes are stable and prefixed (`.pr-Button`)
+  - Variant and Size are data attributes (`data-variant`, `data-size`), as in Primer React
+- **Primer variables only.** Every color, spacing, size, radius, shadow, and font value is a Primer variable. Stylelint rejects hard-coded values.
+- **Global styles:** Base Styles ship as `ngx-primer/styles/base.css`. Each Theme ships as an individually importable CSS file. `ngx-primer/styles/all.css` bundles Base Styles with the light and dark Themes.
+- **Runtime theming:** `providePrimerTheme({ colorMode, lightTheme, darkTheme })` and its signal-based service set `data-color-mode`, `data-light-theme`, and `data-dark-theme` on the root element. Persisting the choice is the app's job.
+- **Tailwind:** the library itself uses plain CSS. Tailwind support is an optional, separate entry point (`ngx-primer/tailwind`) that maps Primer variables into Tailwind's theme.
+
+## Accessibility
+
+The target is **WCAG 2.2 AA**. A Component is done when:
+
+- axe reports zero findings in every Theme
+- it is fully keyboard-operable
+- its behavior follows the accessibility section of its primer.style page
+
+Before a Component moves to `stable`, it gets a manual screen reader pass with NVDA.
+
+## Testing and quality
+
+- **Unit and component tests:** Vitest with `@testing-library/angular`. Query by role and label, the way a user would.
+- **Test-first for behavior:** keyboard interaction, ARIA, and form integration. CSS is covered by visual tests instead.
+- **End-to-end:** Playwright against the docs examples:
+  - axe checks
+  - visual regression in light, dark, and high contrast
+- **Visual comparison with Primer React:** a semi-automated side-by-side screenshot check. It informs reviews and does not fail the build.
+- **Lint:** angular-eslint, Prettier, and Stylelint.
+
+## Docs
+
+The docs app is statically prerendered and hosted on GitHub Pages. It uses only the library itself, no other UI framework. Each Component page has:
+
+- examples with code
+- an API table generated from the code
+- accessibility notes
+- a link to the Component's counterpart in the Reference Implementation
+
+The docs also offer a switcher for every Theme.
+
+## Releases and Port Drift
+
+- SemVer, `0.x` until the API is stable. Every user-facing change comes with a changeset.
+- Peer dependency `@angular/core ^22`. A new Angular major means a new ngx-primer major.
+- Each Component records its Port Baseline. A script reports **Port Drift**, meaning CSS and API changes in the Reference Implementation since then. Bring a Component up to date by porting the drift and moving its Port Baseline forward.
+- CI (GitHub Actions) runs:
+  - lint, typecheck, tests, build
+  - e2e, axe, screenshots
+  - docs deploy
+  - npm publish with provenance
+
+## License
+
+ngx-primer is MIT-licensed. Ported Primer code keeps GitHub's MIT copyright notice in `THIRD_PARTY_LICENSES`.
