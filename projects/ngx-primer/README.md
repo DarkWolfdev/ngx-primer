@@ -18,11 +18,17 @@ Add the global styles (Base Styles plus the `light` and `dark` Themes) to your a
 "styles": ["ngx-primer/styles/all.css", "src/styles.css"]
 ```
 
-Set the Color Mode and Themes on the root element:
+Provide the Theme in your application config. It sets `data-color-mode`, `data-light-theme`, and `data-dark-theme` on the root element, also during server rendering:
 
-```html
-<html data-color-mode="auto" data-light-theme="light" data-dark-theme="dark"></html>
+```ts
+import { providePrimerTheme } from 'ngx-primer/theme';
+
+export const appConfig: ApplicationConfig = {
+  providers: [providePrimerTheme({ colorMode: 'auto', lightTheme: 'light', darkTheme: 'dark' })],
+};
 ```
+
+Switch the Color Mode or a Theme at runtime through the signals of `PrThemeService` (`colorMode`, `lightTheme`, `darkTheme`, and the read-only `resolvedColorMode`). Every Theme other than `light` and `dark` needs its own stylesheet, e.g. `ngx-primer/styles/themes/dark-dimmed.css`. ngx-primer does not store the user's choice; save it in your app if you want to keep it.
 
 Import a Component from its own entry point and apply it to a native element:
 
