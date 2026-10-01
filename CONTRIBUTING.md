@@ -134,7 +134,7 @@ Each section has exactly one source, and every source lives in the Component's o
 | API                                                                        | the code exported from `projects/ngx-primer/<entry-point>/index.ts`                         |
 | Examples, accessibility notes                                              | `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`                  |
 
-`scripts/docs/registry.mjs` combines them into the git-ignored `component-docs/registry.generated.ts`. It runs before `npm start`, `npm run build:docs`, and `npm run typecheck`. While `npm start` runs, rerun `npm run docs:registry` after changing an input or a `port.json`; the dev server then picks up the change.
+`scripts/docs/registry.mjs` combines them into the git-ignored `component-docs/registry.generated.ts`, and writes the slug and title of every page to `component-docs/registry-index.generated.ts` for the navigation. Only the index is in the docs' initial bundle: Component and example pages are lazy routes whose resolvers load the pages' content as one lazy chunk, so the initial bundle does not grow with every Component (budget: 800 kB warning, 1 MB error in `angular.json`). It runs before `npm start`, `npm run build:docs`, and `npm run typecheck`. While `npm start` runs, rerun `npm run docs:registry` after changing an input or a `port.json`; the dev server then picks up the change.
 
 The API is read from the code with the TypeScript compiler (`scripts/docs/api.mjs`), so a new or changed input shows up without further work:
 

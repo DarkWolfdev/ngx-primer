@@ -2,8 +2,7 @@ import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrLink } from 'ngx-primer/link';
-import { findComponentDocs } from '../examples/component-docs';
-import { ComponentStatus } from '../examples/docs-model';
+import { ComponentStatus, DocsPage } from '../examples/docs-model';
 import { ExampleFrame } from '../examples/example-frame';
 import { ApiReference } from './api-reference';
 import { Prose } from './prose';
@@ -175,7 +174,8 @@ export class ComponentPage {
   /** Route param: Component slug. */
   readonly component = input.required<string>();
 
-  protected readonly docs = computed(() => findComponentDocs(this.component()));
+  /** Resolved by the route (`app.routes.ts`): the Component's docs, `undefined` if unknown. */
+  readonly docs = input<DocsPage | undefined>();
 
   protected readonly statusDescription = computed(() => {
     const docs = this.docs();

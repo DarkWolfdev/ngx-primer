@@ -6,6 +6,7 @@
 /out-tsc
 /bazel-out
 /projects/docs/src/app/component-docs/registry.generated.ts
+/projects/docs/src/app/component-docs/registry-index.generated.ts
 
 # Octicon constants and the docs catalog, generated from @primer/octicons (npm run octicons)
 /projects/ngx-primer/octicons/icons.generated.ts

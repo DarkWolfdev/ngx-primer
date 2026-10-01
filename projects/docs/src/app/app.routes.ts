@@ -1,9 +1,7 @@
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
-import { findComponentDocs, findExample } from './examples/component-docs';
-import { ExamplePage } from './examples/example-page';
+import { componentTitle, findComponentDocs, findExample } from './examples/component-docs';
 import { LocalizationPage } from './guides/localization';
 import { ThemingPage } from './guides/theming';
-import { ComponentPage } from './shell/component-page';
 import { Home } from './shell/home';
 import { NotFound } from './shell/not-found';
 import { Shell } from './shell/shell';
@@ -14,12 +12,18 @@ export const routes: Routes = [
   {
     // A single example without docs chrome, for Seam 2 and for linking.
     path: 'examples/:component/:example',
-    component: ExamplePage,
-    title: (route: ActivatedRouteSnapshot) => {
+    // The pages and the docs' content are lazy chunks: the initial bundle holds the Docs Shell
+    // and the navigation only.
+    loadComponent: () => import('./examples/example-page').then((m) => m.ExamplePage),
+    resolve: {
+      found: (route: ActivatedRouteSnapshot) =>
+        findExample(route.paramMap.get('component'), route.paramMap.get('example')),
+    },
+    title: async (route: ActivatedRouteSnapshot) => {
       const slug = route.paramMap.get('component');
-      const example = findExample(slug, route.paramMap.get('example'));
+      const example = await findExample(slug, route.paramMap.get('example'));
       return example
-        ? `${findComponentDocs(slug)?.title} ${example.title} example – ${SITE}`
+        ? `${componentTitle(slug)} ${example.title} example – ${SITE}`
         : `Example not found – ${SITE}`;
     },
   },
@@ -37,9 +41,13 @@ export const routes: Routes = [
       { path: 'localization', component: LocalizationPage, title: `Localization – ${SITE}` },
       {
         path: 'components/:component',
-        component: ComponentPage,
+        loadComponent: () => import('./shell/component-page').then((m) => m.ComponentPage),
+        resolve: {
+          docs: (route: ActivatedRouteSnapshot) =>
+            findComponentDocs(route.paramMap.get('component')),
+        },
         title: (route: ActivatedRouteSnapshot) =>
-          `${findComponentDocs(route.paramMap.get('component'))?.title ?? 'Not found'} – ${SITE}`,
+          `${componentTitle(route.paramMap.get('component')) ?? 'Not found'} – ${SITE}`,
       },
       { path: '**', component: NotFound, title: `Page not found – ${SITE}` },
     ],

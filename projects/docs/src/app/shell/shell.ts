@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { componentDocs } from '../examples/component-docs';
+import { componentPages } from '../examples/component-docs';
 import { ThemeSwitcher } from './theme-switcher';
 
 /** Layout of every docs page except the bare example pages. */
@@ -105,5 +105,5 @@ import { ThemeSwitcher } from './theme-switcher';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Shell {
-  protected readonly components = componentDocs;
+  protected readonly components = componentPages;
 }

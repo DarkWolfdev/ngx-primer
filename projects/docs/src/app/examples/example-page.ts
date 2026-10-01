@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { findExample } from './component-docs';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { DocsExample } from './docs-model';
 import { ExampleFrame } from './example-frame';
 
 /**
@@ -21,8 +21,6 @@ import { ExampleFrame } from './example-frame';
 export class ExamplePage {
   /** Route param: Component slug. */
   readonly component = input.required<string>();
-  /** Route param: example id. */
-  readonly example = input.required<string>();
-
-  protected readonly found = computed(() => findExample(this.component(), this.example()));
+  /** Resolved by the route (`app.routes.ts`): the example, `undefined` if unknown. */
+  readonly found = input<DocsExample | undefined>();
 }

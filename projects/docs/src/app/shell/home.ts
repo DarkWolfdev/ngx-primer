@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrLink } from 'ngx-primer/link';
-import { componentDocs } from '../examples/component-docs';
+import { componentPages } from '../examples/component-docs';
 
 @Component({
   selector: 'app-home',
@@ -25,5 +25,5 @@ import { componentDocs } from '../examples/component-docs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Home {
-  protected readonly components = componentDocs;
+  protected readonly components = componentPages;
 }

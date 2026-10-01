@@ -74,6 +74,14 @@ export interface ComponentPort {
   readonly cssModules: readonly { readonly source: string; readonly url: string }[];
 }
 
+/** A Component page in the navigation (`registry-index.generated.ts`). */
+export interface ComponentPageLink {
+  /** Entry point name, e.g. `button`. URL segment of the page. */
+  readonly slug: string;
+  /** Display name, as in the Reference Implementation (`Button`). */
+  readonly title: string;
+}
+
 /** One entry of the generated registry (`scripts/docs/registry.mjs`). */
 export interface ComponentPageSource {
   /** Entry point name, e.g. `button` for `ngx-primer/button`. URL segment of the page. */

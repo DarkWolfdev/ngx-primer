@@ -55,6 +55,16 @@ describe('buildRegistry', () => {
     assert.match(source, /"name": "PrSample"/);
   });
 
+  it('lists slug and title of every page in a separate index, without the content', () => {
+    const { indexSource } = build();
+    assert.match(
+      indexSource,
+      /^export const COMPONENT_PAGE_INDEX: readonly ComponentPageLink\[\] = \[$/m,
+    );
+    assert.match(indexSource, /^ {2}\{ slug: 'sample', title: "Sample" \},$/m);
+    assert.doesNotMatch(indexSource, /\.docs'/);
+  });
+
   it('requires a port.json with a reference next to the entry point', () => {
     editJson('library/sample/port.json', ({ reference: _reference, ...rest }) => rest);
     assert.throws(build, /library\/sample\/port\.json: "reference" .* is required/);
