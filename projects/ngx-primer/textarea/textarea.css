@@ -1,0 +1,109 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Textarea/TextArea.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Textarea/TextArea.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * In Primer React, `.TextArea` is the unstyled `<textarea>` inside a TextInputBaseWrapper
+ * `<span>`, which draws the frame. `<textarea prTextarea>` has no such span: it is its own
+ * wrapper (class `.pr-TextInputBaseWrapper`, see `internal/text-input-wrapper.css`) and does not
+ * carry `.pr-Textarea`. The module's rules for the textarea itself apply to it through the block
+ * after the module.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.TextArea` -> `.pr-Textarea`,
+ *   `.CharacterCounter` -> `.pr-Textarea-CharacterCounter`, `.CharacterCounter--error` ->
+ *   `.pr-Textarea-CharacterCounter--error`. The character counter is not built yet.
+ * - Added after the module: the "Bare textarea" block. When porting Port Drift, check whether a
+ *   change to `.TextArea` above needs the same change there.
+ */
+.pr-Textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  resize: both;
+  background-color: transparent;
+  border: 0;
+  appearance: none;
+}
+
+.pr-Textarea:focus {
+  outline: 0;
+}
+
+.pr-Textarea[data-resize='none'] {
+  resize: none;
+}
+
+.pr-Textarea[data-resize='both'] {
+  resize: both;
+}
+
+.pr-Textarea[data-resize='horizontal'] {
+  resize: horizontal;
+}
+
+.pr-Textarea[data-resize='vertical'] {
+  resize: vertical;
+}
+
+.pr-Textarea[data-auto-size='true'] {
+  field-sizing: content;
+}
+
+.pr-Textarea:disabled {
+  resize: none;
+}
+
+.pr-Textarea-CharacterCounter {
+  display: flex;
+  align-items: center;
+  gap: var(--control-xsmall-gap);
+  color: var(--fgColor-muted);
+}
+
+.pr-Textarea-CharacterCounter--error /* stylelint-disable-line selector-class-pattern */ {
+  color: var(--fgColor-danger);
+}
+
+/*
+ * ngx-primer: Bare textarea. `<textarea prTextarea>` is its own wrapper, so the rules for
+ * `.TextArea` that are not about being unstyled inside the wrapper apply to it here. Font family
+ * and padding come from the "Bare native field" block in `internal/text-input-wrapper.css`.
+ */
+.pr-TextInputBaseWrapper:where(textarea) {
+  /*
+   * The wrapper hides its overflow; the textarea in it scrolls (the browser's default). Its
+   * line height is the browser's `normal`, as in Primer React: the browser's `font` for form
+   * fields resets the wrapper's line height there, and `.TextArea` sets none.
+   */
+  overflow: auto;
+  /* stylelint-disable-next-line primer/typography */
+  line-height: normal;
+
+  &:where([data-resize='none']) {
+    resize: none;
+  }
+
+  &:where([data-resize='both']) {
+    resize: both;
+  }
+
+  &:where([data-resize='horizontal']) {
+    resize: horizontal;
+  }
+
+  &:where([data-resize='vertical']) {
+    resize: vertical;
+  }
+
+  &:where([data-auto-size='true']) {
+    field-sizing: content;
+  }
+
+  &:where(:disabled) {
+    resize: none;
+  }
+}

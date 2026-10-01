@@ -229,9 +229,6 @@
  * element itself. Same specificity as the module's `:where()` rules.
  */
 .pr-TextInputBaseWrapper:where(input, textarea, select) {
-  /* UnstyledTextInput: native fields don't inherit the font. */
-  font-family: inherit;
-
   /* `input, textarea, select { &::placeholder }` */
   &::placeholder {
     color: var(--fgColor-muted);
@@ -247,8 +244,31 @@
   }
 }
 
+/*
+ * UnstyledTextInput and `.TextArea`: native fields don't inherit the font. Primer React's
+ * `.Select` sets no font family, so a select keeps the browser's.
+ */
+.pr-TextInputBaseWrapper:where(input, textarea) {
+  font-family: inherit;
+}
+
 /* `[data-no-leading-visual][data-no-trailing-visual][data-no-trailing-action] > input` */
 .pr-TextInputWrapper:where(input) {
   padding-right: var(--base-size-12);
   padding-left: var(--base-size-12);
+}
+
+/* Bare textarea and select. */
+
+/* `> textarea` */
+.pr-TextInputBaseWrapper:where(textarea) {
+  padding: var(--base-size-12);
+}
+
+/*
+ * `select { cursor: pointer }`; a disabled select keeps `not-allowed` from above. Its padding
+ * (`> select`) is in `select/select.css`, together with the arrow.
+ */
+.pr-TextInputBaseWrapper:where(select:enabled) {
+  cursor: pointer;
 }
