@@ -1,0 +1,9 @@
+{
+  "component": "Banner",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/banner/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Banner/Banner.module.css", "port": "banner.css" }],
+  "metadata": ["banner"]
+}
