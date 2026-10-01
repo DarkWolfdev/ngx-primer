@@ -78,8 +78,6 @@ const largeTemplate = `<button prButton size="large">Large</button>`;
 class ButtonLargeExample {}
 
 export const docs: ComponentDocs = {
-  slug: 'button',
-  title: 'Button',
   examples: [
     { id: 'default', title: 'Default', component: ButtonDefaultExample, code: defaultTemplate },
     { id: 'primary', title: 'Primary', component: ButtonPrimaryExample, code: primaryTemplate },
@@ -94,5 +92,11 @@ export const docs: ComponentDocs = {
     { id: 'small', title: 'Small', component: ButtonSmallExample, code: smallTemplate },
     { id: 'medium', title: 'Medium', component: ButtonMediumExample, code: mediumTemplate },
     { id: 'large', title: 'Large', component: ButtonLargeExample, code: largeTemplate },
+  ],
+  accessibility: [
+    '`prButton` styles a native `<button>` and leaves its semantics alone: role, focus, keyboard activation with Enter and Space, `disabled`, and form submission work as on any button. Inside a form, set `type="button"` on Buttons that should not submit it.',
+    "The label is the Button's accessible name. Name the action (“Save changes”, “Delete repository”): a Variant only changes the color, so the label has to carry the meaning on its own.",
+    'A disabled Button cannot be focused and does not say why it is unavailable. Prefer keeping the Button enabled and explaining the problem when it is used.',
+    "See Primer's [Button accessibility guidance](https://primer.style/product/components/button/accessibility/).",
   ],
 };

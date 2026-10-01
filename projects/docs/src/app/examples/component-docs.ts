@@ -1,14 +1,14 @@
-import { COMPONENT_DOCS } from '../component-docs/registry.generated';
-import { ComponentDocs, DocsExample } from './docs-model';
+import { COMPONENT_PAGES } from '../component-docs/registry.generated';
+import { DocsExample, DocsPage } from './docs-model';
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** All Component docs, sorted by title. */
-export const componentDocs: readonly ComponentDocs[] = [...COMPONENT_DOCS].sort((a, b) =>
-  a.title.localeCompare(b.title),
-);
+/** All Component pages, sorted by title. */
+export const componentDocs: readonly DocsPage[] = COMPONENT_PAGES.map(
+  ({ slug, docs, port, api }): DocsPage => ({ ...docs, slug, title: port.component, port, api }),
+).sort((a, b) => a.title.localeCompare(b.title));
 
-export function findComponentDocs(slug: string | null | undefined): ComponentDocs | undefined {
+export function findComponentDocs(slug: string | null | undefined): DocsPage | undefined {
   return componentDocs.find((docs) => docs.slug === slug);
 }
 

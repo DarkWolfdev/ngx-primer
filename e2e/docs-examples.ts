@@ -18,7 +18,7 @@ export const THEMES = [
 export type Theme = (typeof THEMES)[number];
 
 /** WCAG 2.2 AA. `best-practice` and page-level rules stay off; the check is scoped to the example. */
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 export interface DocsExampleRef {
   /** Component slug = entry point name, e.g. `button`. */
@@ -104,7 +104,7 @@ export function snapshotName(example: DocsExampleRef, theme: Theme, state?: stri
   return [example.component, `${parts.join('.')}.png`];
 }
 
-function formatViolations(violations: Result[]): string {
+export function formatViolations(violations: Result[]): string {
   return violations
     .map(
       (violation, i) =>

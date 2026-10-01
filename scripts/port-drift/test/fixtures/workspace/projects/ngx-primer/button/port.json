@@ -1,6 +1,8 @@
 {
   "component": "Button",
+  "status": "experimental",
   "portBaseline": "1.0.0",
+  "primerStatus": "alpha",
   "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
   "metadata": ["button"]
 }

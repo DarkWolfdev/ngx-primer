@@ -103,6 +103,40 @@ describe('Port Manifest check', () => {
     assert.match(problems, /"metadata" must be an array/);
   });
 
+  it('rejects a missing or unknown Status, a missing Primer status, and a non-primer.style reference', () => {
+    edit(`${button}/port.json`, (json) => {
+      const { status: _status, primerStatus: _primerStatus, ...rest } = JSON.parse(json);
+      return JSON.stringify({ ...rest, reference: 'https://example.com/button' });
+    });
+    edit('projects/ngx-primer/spinner/port.json', (json) =>
+      JSON.stringify({ ...JSON.parse(json), status: 'beta' }),
+    );
+    const problems = checkPortManifest(root).join('\n');
+    assert.match(problems, /button\/port\.json: "status" must be the Component's Status/);
+    assert.match(problems, /spinner\/port\.json: "status" must be the Component's Status/);
+    assert.match(problems, /button\/port\.json: "primerStatus" must be the "status" of the first/);
+    assert.match(problems, /button\/port\.json: "reference" must be a primer\.style URL/);
+  });
+
+  it('accepts a primer.style reference and rejects a Primer status without metadata', () => {
+    edit(`${button}/port.json`, (json) =>
+      JSON.stringify({
+        ...JSON.parse(json),
+        reference: 'https://primer.style/product/components/button/',
+      }),
+    );
+    edit('projects/ngx-primer/spinner/port.json', (json) =>
+      JSON.stringify({ ...JSON.parse(json), metadata: [] }),
+    );
+    const problems = checkPortManifest(root);
+    assert.ok(problems.every((problem) => !problem.startsWith(`${button}/`)));
+    assert.ok(
+      problems.includes(
+        'projects/ngx-primer/spinner/port.json: "primerStatus" needs a "metadata" id to come from; remove it or add the id',
+      ),
+    );
+  });
+
   it('rejects the same Component in two manifest entries', () => {
     edit('projects/ngx-primer/spinner/port.json', (json) => json.replace('"Spinner"', '"Button"'));
     assert.match(

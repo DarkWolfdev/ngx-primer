@@ -57,6 +57,8 @@ import { diffLines } from './diff.mjs';
  * @property {CssModuleDrift[]} cssModules
  * @property {string[]} newCssModules CSS Modules new in the folders of the tracked ones.
  * @property {MetadataDrift[]} metadata
+ * @property {{ recorded: string, baseline: string | undefined }} [primerStatusMismatch]
+ *   `primerStatus` in `port.json` differs from Primer's status at the Port Baseline.
  */
 
 /**
@@ -138,10 +140,18 @@ function compareComponent(entry, before, after) {
     return compareMetadata(id, old, after.components[id]);
   });
 
+  const baselineStatus =
+    entry.metadata.length > 0 ? before.components[entry.metadata[0]]?.status : undefined;
+  const primerStatusMismatch =
+    entry.primerStatus !== undefined && entry.primerStatus !== baselineStatus
+      ? { recorded: entry.primerStatus, baseline: baselineStatus }
+      : undefined;
+
   const drift =
     cssModules.some((m) => m.status !== 'unchanged' || m.mixins.length > 0) ||
     newCssModules.length > 0 ||
-    metadata.some((m) => m.status !== 'unchanged');
+    metadata.some((m) => m.status !== 'unchanged') ||
+    primerStatusMismatch !== undefined;
 
   return {
     component: entry.component,
@@ -151,6 +161,7 @@ function compareComponent(entry, before, after) {
     cssModules,
     newCssModules,
     metadata,
+    ...(primerStatusMismatch && { primerStatusMismatch }),
   };
 }
 

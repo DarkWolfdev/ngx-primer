@@ -94,14 +94,55 @@ Before a Component moves to `stable`, it gets a manual screen reader pass with N
 
 ## Docs
 
-The docs app is statically prerendered and hosted on GitHub Pages. It uses only the library itself, no other UI framework. Each Component page has:
+The docs app is statically prerendered and hosted on GitHub Pages. It uses only the library itself, no other UI framework. Every Component page, `components/<entry-point>/`, has the same sections:
 
+- facts: Status, a link to the Component's page in the Reference Implementation, Primer's own status, and the Port Baseline
 - examples with code
-- an API table generated from the code
+- the API: inputs, outputs, and slots with types and defaults, the exported types, and other exports
 - accessibility notes
-- a link to the Component's counterpart in the Reference Implementation
 
 The docs also offer a switcher for every Theme.
+
+### Where a Component page comes from
+
+Each section has exactly one source, and every source lives in the Component's own folders, so parallel branches never edit a shared file:
+
+| Section                                                                    | Source                                                                                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Title, Status, Reference Implementation link, Primer status, Port Baseline | `projects/ngx-primer/<entry-point>/port.json` (see [The Port Manifest](#the-port-manifest)) |
+| API                                                                        | the code exported from `projects/ngx-primer/<entry-point>/index.ts`                         |
+| Examples, accessibility notes                                              | `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`                  |
+
+`scripts/docs/registry.mjs` combines them into the git-ignored `component-docs/registry.generated.ts`. It runs before `npm start`, `npm run build:docs`, and `npm run typecheck`. While `npm start` runs, rerun `npm run docs:registry` after changing an input or a `port.json`; the dev server then picks up the change.
+
+The API is read from the code with the TypeScript compiler (`scripts/docs/api.mjs`), so a new or changed input shows up without further work:
+
+- every Component and Directive the entry point exports, with its selector and `exportAs`
+- inputs declared with `input()`, `input.required()`, or `model()`: binding name (the alias, if any), type, default (the initial value as written), required, two-way, transform
+- outputs declared with `output()`, `outputFromObservable()`, and the `<name>Change` output of each `model()`
+- slots: every `<ng-content>` in the template (inline, a template constant, or `templateUrl`)
+- exported types with their definitions, and other exports (functions, constants, classes) with their signatures
+
+Descriptions come from JSDoc, so document every public class, input, output, and type. Text in backticks is shown as code, and `@deprecated` is shown too. Describe slots with `@slot` tags on the class. The build fails if a `@slot` names a selector that the template does not project:
+
+```ts
+/**
+ * Turns a native `<button>` into a Primer Button.
+ *
+ * @slot default - The Button's label. It is also the Button's accessible name.
+ * @slot [prLeadingVisual] - A visual before the label.
+ */
+```
+
+The script's own tests run offline against a fixture library: `npm run test:docs-registry`.
+
+### Adding a Component page
+
+1. Make sure the Component's `port.json` has `status` and `reference` (its primer.style page, e.g. `https://primer.style/product/components/button/`).
+2. Create `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`; the folder name is the entry point name. Export `docs: ComponentDocs` with `examples` (see below) and `accessibility`: at least one paragraph, based on the accessibility section of the Component's primer.style page. Paragraphs support `` `code` ``, `[text](https://…)`, and `[text](/components/<entry-point>)`.
+3. Run `npm start` and open `components/<entry-point>/`. There is nothing else to register: the page, its route, its navigation entry, and its prerendered example pages appear on their own.
+
+`projects/docs/src/app/component-docs/button/button.docs.ts` is the reference page.
 
 ### Docs examples and Seam 2
 
@@ -109,7 +150,7 @@ An example is one standalone component that shows one aspect of a Component. Eve
 
 To add an example:
 
-1. Open (or create) `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`. It exports `docs: ComponentDocs`. A new folder is picked up automatically (`scripts/docs-registry.mjs` runs before `npm start`, `build:docs`, and `typecheck`).
+1. Open (or create, see [Adding a Component page](#adding-a-component-page)) `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`.
 2. Add a standalone component that renders the example. Keep its template in a constant and pass the same constant as the example's `code`, so the docs show exactly what runs.
 3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name.
 4. Run `npm run e2e:update` (needs Docker) and commit the new screenshots in `e2e/snapshots/<entry-point>/`. Without Docker, run the "Update screenshots" workflow on your branch in GitHub Actions.
@@ -123,6 +164,8 @@ Commands:
 Screenshots exist for Linux only, rendered in the official Playwright image (CI uses the same image). Run `npx playwright install chromium` once before the first local `npm run e2e`. On Windows and macOS, `npm run e2e` checks axe and skips screenshots; `npm run e2e:docker` compares them too. To remove screenshots of deleted examples, delete `e2e/snapshots/` and run `npm run e2e:update`: unchanged files come back byte-identical.
 
 For states that need interaction (focus, hover), add `e2e/<entry-point>.e2e.ts` and use the helpers from `e2e/docs-examples.ts`, e.g. `snapshotName(example, theme, 'focus')`.
+
+Seam 2 also opens every Component page in every tested Theme (`e2e/component-pages.e2e.ts`): it checks the page's sections and runs axe on the whole page. Component pages have no screenshots.
 
 ## Releases and Port Drift
 
@@ -139,19 +182,25 @@ For states that need interaction (focus, hover), add `e2e/<entry-point>.e2e.ts` 
 
 ### The Port Manifest
 
-Every Component records what it was ported from in a `port.json` next to its sources, e.g. `projects/ngx-primer/button/port.json`:
+Every Component records its Status and what it was ported from in a `port.json` next to its sources, e.g. `projects/ngx-primer/button/port.json`. It is the single source for these facts; the Component's docs page shows them.
 
 ```json
 {
   "component": "Button",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/button/",
   "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
   "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
   "metadata": ["button"]
 }
 ```
 
-- `component`: the Component's name in the Reference Implementation.
+- `component`: the Component's name in the Reference Implementation. It is also the title of its docs page.
+- `status`: the Component's Status, `experimental` or `stable`.
+- `reference`: the Component's page on primer.style. Required for every Component with a docs page.
 - `portBaseline`: the `@primer/react` version the Component was last ported from.
+- `primerStatus`: Primer's own status for the Component, which is the `status` of the first `metadata` id in `generated/components.json` at the Port Baseline (e.g. `alpha`). It can differ from the label primer.style shows. Required exactly when `metadata` is not empty. `npm run port:drift` reports it if it does not match the Port Baseline.
 - `cssModules`: each ported CSS Module, as its path below `packages/react/src/` in Primer React, and the file it was ported to, relative to `port.json`. A Component that reuses another Component's styles lists that module and file too (IconButton lists `Button/ButtonBase.module.css` and `../button/button.css`). Use `[]` if the Component has no styles.
 - `metadata`: the Component's ids in `@primer/react/generated/components.json`, Primer React's metadata file that documents the props. Use `[]` if it has none.
 
@@ -178,7 +227,7 @@ Components without changes are reported as "no drift". The script only reports; 
 1. Run `npm run port:drift -- --component <Name> --target <version>`.
 2. Port every CSS change into the ported file with the same mechanical changes the file's header lists (prefixed classes, inlined mixins, …). Add a line to the header's "Port changes" if a change needs a new kind of adaptation.
 3. Port prop changes to the Component's inputs: names, Variants, Sizes, and default values. Behavior changes are built test-first, and user-facing changes get a changeset.
-4. Raise the Port Baseline to the target version in `port.json` and in every header of the Component's ported files (the `Port Baseline:` line and the URL). `npm run lint` fails until both agree.
+4. Raise the Port Baseline to the target version in `port.json` (update `primerStatus` if the report shows a change) and in every header of the Component's ported files (the `Port Baseline:` line and the URL). `npm run lint` fails until both agree.
 5. Run the script again. The Component now reports "no drift" for the target version.
 
 Raise the Port Baseline only once all drift up to that version is ported. A Component ported halfway keeps its old Port Baseline, so the rest of the drift stays visible.

@@ -1,0 +1,9 @@
+{
+  "component": "Sample",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/sample/",
+  "portBaseline": "1.0.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Sample/Sample.module.css", "port": "sample.css" }],
+  "metadata": ["sample"]
+}

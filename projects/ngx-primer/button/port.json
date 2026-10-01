@@ -1,6 +1,9 @@
 {
   "component": "Button",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/button/",
   "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
   "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
   "metadata": ["button"]
 }
