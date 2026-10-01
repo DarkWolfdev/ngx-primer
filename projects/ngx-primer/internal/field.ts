@@ -99,11 +99,11 @@ export interface PrFieldInputs {
   /** The Directive's own `validationStatus` input, if it has one. It wins over the Form Control's. */
   readonly validationStatus?: Signal<PrValidationStatus | undefined>;
   /**
-   * `input<string | undefined>(undefined, { alias: 'aria-describedby' })` named `ariaDescribedBy`:
+   * `input<string | undefined>(undefined, { alias: 'aria-describedby' })` named `ariaDescribedby`:
    * the app's own ids, static or bound with `[aria-describedby]`. Without it, the static
    * attribute is read once.
    */
-  readonly ariaDescribedBy?: Signal<string | undefined>;
+  readonly ariaDescribedby?: Signal<string | undefined>;
 }
 
 /**
@@ -200,7 +200,7 @@ export class PrFieldState implements PrField {
   readonly describedBy = computed(() =>
     idList(
       this.context?.describedBy(),
-      this.inputs.ariaDescribedBy ? this.inputs.ariaDescribedBy() : this.ownDescribedBy,
+      this.inputs.ariaDescribedby ? this.inputs.ariaDescribedby() : this.ownDescribedBy,
     ),
   );
   /**

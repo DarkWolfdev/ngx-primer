@@ -72,7 +72,7 @@ export class PrCheckbox {
    * bind it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Checkbox writes
    * that attribute itself.
    */
-  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute: the Checkbox must be checked. A Form Control around it shows

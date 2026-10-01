@@ -67,7 +67,7 @@ export class PrRadio {
    * it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Radio writes that
    * attribute itself.
    */
-  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute: one radio of the group must be selected. Set it on every

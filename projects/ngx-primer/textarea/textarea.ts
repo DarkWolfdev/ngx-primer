@@ -76,7 +76,7 @@ export class PrTextarea {
    * bind it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Textarea writes
    * that attribute itself.
    */
-  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
+  readonly ariaDescribedby = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute. A Form Control around the Textarea shows the required
