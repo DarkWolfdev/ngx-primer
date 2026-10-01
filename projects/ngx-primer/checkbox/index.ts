@@ -1,2 +1,2 @@
 export { PrCheckbox } from './checkbox';
-export type { PrCheckboxValidationStatus } from './checkbox';
+export type { PrValidationStatus } from 'ngx-primer/internal';

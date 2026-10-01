@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { injectPrimerI18n } from 'ngx-primer/i18n';
 import { PrButtonStyles } from './button-styles';
+import { idList } from './id-list';
 import { PrLiveRegion } from './live-region';
 import { loadStyles } from './style-loader';
 import { PrVisuallyHiddenStyles } from './visually-hidden/visually-hidden';
@@ -200,9 +201,4 @@ export abstract class PrButtonBase {
       if (announced !== undefined) region.clear(announced);
     });
   }
-}
-
-/** Space-separated ids, or `null` (attribute removed) when there are none. */
-function idList(...ids: (string | null)[]): string | null {
-  return ids.filter((id) => !!id).join(' ') || null;
 }

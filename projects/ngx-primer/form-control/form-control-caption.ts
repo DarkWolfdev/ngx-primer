@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
-import { FORM_CONTROL_PARTS } from './form-control-context';
+import { PR_FORM_CONTROL_PARTS } from './form-control-context';
 
 /**
  * The Caption of a Form Control: help text below the field. The Form Control adds it to the
@@ -23,5 +23,5 @@ import { FORM_CONTROL_PARTS } from './form-control-context';
   },
 })
 export class PrFormControlCaption {
-  protected readonly parts = inject(FORM_CONTROL_PARTS);
+  protected readonly parts = inject(PR_FORM_CONTROL_PARTS);
 }

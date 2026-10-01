@@ -15,7 +15,7 @@ import {
   PrFormControlLabel,
   PrFormControlValidation,
 } from 'ngx-primer/form-control';
-import { PrSelect, type PrSelectValidationStatus } from 'ngx-primer/select';
+import { PrSelect, type PrValidationStatus } from 'ngx-primer/select';
 
 const FORM_CONTROL = [
   PrFormControl,
@@ -124,7 +124,7 @@ describe('PrSelect', () => {
         `<select prSelect [validationStatus]="status" aria-label="Choice">${OPTIONS}</select>`,
         {
           imports: [PrSelect],
-          componentProperties: { status: 'error' as PrSelectValidationStatus | undefined },
+          componentProperties: { status: 'error' as PrValidationStatus | undefined },
         },
       );
       const select = screen.getByRole('combobox', { name: 'Choice' });

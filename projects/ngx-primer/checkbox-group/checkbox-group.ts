@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, forwardRef, ViewEncapsulation } from '@angular/core';
 import {
   PR_CHECKBOX_OR_RADIO_GROUP,
-  PR_FORM_FIELD_GROUP,
+  PR_FIELD_GROUP,
   PrCheckboxOrRadioGroupBase,
 } from 'ngx-primer/internal';
 
@@ -80,7 +80,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: PR_CHECKBOX_OR_RADIO_GROUP, useExisting: forwardRef(() => PrCheckboxGroup) },
-    { provide: PR_FORM_FIELD_GROUP, useExisting: forwardRef(() => PrCheckboxGroup) },
+    { provide: PR_FIELD_GROUP, useExisting: forwardRef(() => PrCheckboxGroup) },
   ],
   host: { 'data-component': 'CheckboxGroup' },
 })

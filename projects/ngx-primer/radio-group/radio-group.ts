@@ -15,7 +15,7 @@ import {
 import type { FormValueControl } from '@angular/forms/signals';
 import {
   PR_CHECKBOX_OR_RADIO_GROUP,
-  PR_FORM_FIELD_GROUP,
+  PR_FIELD_GROUP,
   PrCheckboxOrRadioGroupBase,
 } from 'ngx-primer/internal';
 import { PrRadio } from 'ngx-primer/radio';
@@ -106,7 +106,7 @@ let nextName = 0;
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     { provide: PR_CHECKBOX_OR_RADIO_GROUP, useExisting: forwardRef(() => PrRadioGroup) },
-    { provide: PR_FORM_FIELD_GROUP, useExisting: forwardRef(() => PrRadioGroup) },
+    { provide: PR_FIELD_GROUP, useExisting: forwardRef(() => PrRadioGroup) },
   ],
   host: {
     'data-component': 'RadioGroup',

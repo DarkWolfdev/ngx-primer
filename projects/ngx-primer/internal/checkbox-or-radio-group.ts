@@ -14,9 +14,9 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectPrimerI18n } from 'ngx-primer/i18n';
-import { AlertFillIcon, CheckCircleFillIcon } from 'ngx-primer/octicons';
-import type { PrFormFieldGroup, PrFormValidationStatus } from './form-field';
-import { PrInputValidationStyles } from './input-validation';
+import type { PrFieldGroup, PrValidationStatus } from './field';
+import { idList } from './id-list';
+import { PrValidationMessageBase } from './input-validation';
 import { loadStyles } from './style-loader';
 import { PrVisuallyHiddenStyles } from './visually-hidden/visually-hidden';
 
@@ -75,8 +75,8 @@ let nextId = 0;
  * `aria-labelledby`, and `requiredSrText`, the ids of the parts, and what the template binds.
  *
  * A subclass
- * - provides itself as PR_CHECKBOX_OR_RADIO_GROUP (for its parts) and PR_FORM_FIELD_GROUP (for
- *   the fields inside: a disabled group disables them, an error marks checkboxes invalid);
+ * - provides itself as PR_CHECKBOX_OR_RADIO_GROUP (for its parts) and PR_FIELD_GROUP (for the
+ *   Fields inside: a disabled group disables them, an error marks Checkboxes invalid);
  * - names its Built-in strings with `i18nKey`;
  * - renders the template below with its own part selectors and, for a RadioGroup,
  *   `role="radiogroup"` and `[attr.aria-invalid]="ariaInvalid()"` on the fieldset:
@@ -117,7 +117,7 @@ let nextId = 0;
   },
 })
 export abstract class PrCheckboxOrRadioGroupBase
-  implements PrFormFieldGroup, PrCheckboxOrRadioGroupParts
+  implements PrFieldGroup, PrCheckboxOrRadioGroupParts
 {
   /**
    * The base of the ids of the Caption and the Validation Message (`<id>-caption`,
@@ -166,7 +166,7 @@ export abstract class PrCheckboxOrRadioGroupBase
   readonly captionId = computed(() => `${this.groupId()}-caption`);
   readonly validationMessageId = computed(() => `${this.groupId()}-validationMessage`);
   /** The variant of the Validation Message, while one is shown. */
-  readonly validationStatus = computed<PrFormValidationStatus | undefined>(() =>
+  readonly validationStatus = computed<PrValidationStatus | undefined>(() =>
     this.validation()?.variant(),
   );
 
@@ -182,15 +182,12 @@ export abstract class PrCheckboxOrRadioGroupBase
     this.label() ? null : (this.ariaLabelledby() ?? null),
   );
   /** Validation Message, Caption, and (without a legend) the required text, in that order. */
-  protected readonly describedBy = computed(
-    () =>
-      [
-        this.validation() ? this.validationMessageId() : null,
-        this.caption() ? this.captionId() : null,
-        this.required() && !this.label() ? this.requiredMessageId() : null,
-      ]
-        .filter(Boolean)
-        .join(' ') || null,
+  protected readonly describedBy = computed(() =>
+    idList(
+      this.validation() ? this.validationMessageId() : null,
+      this.caption() ? this.captionId() : null,
+      this.required() && !this.label() ? this.requiredMessageId() : null,
+    ),
   );
   /** `aria-invalid` for a role that supports it (`radiogroup`): `true` on an error. */
   protected readonly ariaInvalid = computed(() =>
@@ -246,27 +243,13 @@ export abstract class PrCheckboxOrRadioGroupCaptionBase {
 }
 
 /**
- * The base of a group's Validation Message part: `variant`, the host's class, the Octicon, and the
- * Validation Message styles. The subclass renders
- * `<span aria-hidden="true" class="pr-InputValidation-ValidationIcon"><pr-octicon [icon]="icon()" [size]="12" /></span><span class="pr-InputValidation-ValidationText" [id]="group.validationMessageId()"><ng-content /></span>`.
+ * The base of a group's Validation Message part: the shared Validation Message
+ * (`PrValidationMessageBase`) with the group's message id. The subclass renders the template
+ * documented on `PrValidationMessageBase`.
  */
-@Directive({
-  host: {
-    class: 'pr-InputValidation',
-    '[attr.data-validation-status]': 'variant()',
-  },
-})
-export abstract class PrCheckboxOrRadioGroupValidationBase {
-  /** Whether the message reports an error or a success. */
-  readonly variant = input.required<'error' | 'success'>();
-
+@Directive()
+export abstract class PrCheckboxOrRadioGroupValidationBase extends PrValidationMessageBase {
   protected readonly group = inject(PR_CHECKBOX_OR_RADIO_GROUP);
 
-  protected readonly icon = computed(() =>
-    this.variant() === 'error' ? AlertFillIcon : CheckCircleFillIcon,
-  );
-
-  constructor() {
-    loadStyles(PrInputValidationStyles);
-  }
+  protected readonly messageId = this.group.validationMessageId;
 }

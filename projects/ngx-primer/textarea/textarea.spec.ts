@@ -15,7 +15,7 @@ import {
   PrFormControlLabel,
   PrFormControlValidation,
 } from 'ngx-primer/form-control';
-import { PrTextarea, type PrTextareaValidationStatus } from 'ngx-primer/textarea';
+import { PrTextarea, type PrValidationStatus } from 'ngx-primer/textarea';
 
 const FORM_CONTROL = [
   PrFormControl,
@@ -141,7 +141,7 @@ describe('PrTextarea', () => {
         `<textarea prTextarea [validationStatus]="status" aria-label="Bio"></textarea>`,
         {
           imports: [PrTextarea],
-          componentProperties: { status: 'error' as PrTextareaValidationStatus | undefined },
+          componentProperties: { status: 'error' as PrValidationStatus | undefined },
         },
       );
 

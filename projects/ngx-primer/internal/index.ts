@@ -13,20 +13,25 @@ export { PrButtonStyles } from './button-styles';
 export { PrButtonBase } from './button-base';
 export type { PrButtonSize, PrButtonVariant } from './button-base';
 
-// The Form Control <-> field contract (form-field.ts) and the Validation Message styles.
+// Space-separated id lists for ARIA attributes.
+export { idList } from './id-list';
+
+// The Form Control <-> Field contract (field.ts) and the Validation Message (input-validation.ts).
 export {
-  PR_FORM_FIELD,
-  PR_FORM_FIELD_CONTEXT,
-  PR_FORM_FIELD_GROUP,
-  PrFormFieldState,
-  type PrFormField,
-  type PrFormFieldContext,
-  type PrFormFieldGroup,
-  type PrFormFieldInputs,
-  type PrFormFieldKind,
-  type PrFormValidationStatus,
-} from './form-field';
-export { PrInputValidationStyles } from './input-validation';
+  PR_FIELD,
+  PR_FIELD_CONTEXT,
+  PR_FIELD_GROUP,
+  PrFieldHost,
+  PrFieldState,
+  providePrField,
+  type PrField,
+  type PrFieldContext,
+  type PrFieldGroup,
+  type PrFieldInputs,
+  type PrFieldKind,
+  type PrValidationStatus,
+} from './field';
+export { PrInputValidationStyles, PrValidationMessageBase } from './input-validation';
 
 // Checkbox and Radio: the box both share (checkbox-shared.css).
 export { PrCheckboxSharedStyles } from './checkbox-shared';

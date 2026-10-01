@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, ViewEncapsulation } from '@angular/core';
-import { FORM_CONTROL_PARTS } from './form-control-context';
+import { PR_FORM_CONTROL_PARTS } from './form-control-context';
 
 /**
  * The Leading Visual of a Form Control, e.g. an Octicon or an Avatar between a checkbox or radio
@@ -21,5 +21,5 @@ import { FORM_CONTROL_PARTS } from './form-control-context';
   },
 })
 export class PrFormControlLeadingVisual {
-  protected readonly parts = inject(FORM_CONTROL_PARTS);
+  protected readonly parts = inject(PR_FORM_CONTROL_PARTS);
 }

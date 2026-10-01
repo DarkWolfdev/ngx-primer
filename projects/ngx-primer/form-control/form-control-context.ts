@@ -4,7 +4,7 @@ import { InjectionToken, type Signal } from '@angular/core';
  * What the parts of a Form Control (Label, Caption, Validation Message, Leading Visual) read from
  * it. Provided by `PrFormControl`; not part of the public API.
  */
-export interface FormControlParts {
+export interface PrFormControlParts {
   /** The id of the field, for the label's `for`. */
   readonly fieldId: Signal<string | null>;
   readonly captionId: string;
@@ -17,4 +17,4 @@ export interface FormControlParts {
   readonly hasCaption: Signal<boolean>;
 }
 
-export const FORM_CONTROL_PARTS = new InjectionToken<FormControlParts>('FormControlParts');
+export const PR_FORM_CONTROL_PARTS = new InjectionToken<PrFormControlParts>('PrFormControlParts');

@@ -4,3 +4,4 @@ export {
   PrCheckboxGroupLabel,
   PrCheckboxGroupValidation,
 } from './checkbox-group-parts';
+export type { PrValidationStatus } from 'ngx-primer/internal';

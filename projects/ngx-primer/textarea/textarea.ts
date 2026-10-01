@@ -1,40 +1,16 @@
-import {
-  type AfterContentChecked,
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  Directive,
-  inject,
-  input,
-  numberAttribute,
-  ViewEncapsulation,
-} from '@angular/core';
+import { booleanAttribute, Directive, inject, input, numberAttribute } from '@angular/core';
 import {
   loadStyles,
-  PR_FORM_FIELD,
-  PrFormFieldState,
+  PrFieldHost,
+  PrFieldState,
   PrTextInputWrapperStyles,
+  type PrValidationStatus,
+  providePrField,
 } from 'ngx-primer/internal';
+import { PrTextareaStyles } from './textarea-styles';
 
 /** How a Textarea can be resized. Matches `resize` on Primer React's `Textarea`. */
 export type PrTextareaResize = 'none' | 'both' | 'horizontal' | 'vertical';
-
-/** The validation state of a Textarea. Matches `validationStatus` on Primer React's `Textarea`. */
-export type PrTextareaValidationStatus = 'error' | 'success';
-
-/**
- * Style loader for the Textarea's own styles (`textarea.css`). Not exported: only PrTextarea
- * loads it, after the shared text field styles.
- */
-@Component({
-  // Every loader needs its own selector (NG0912). Never rendered.
-  selector: 'pr-textarea-styles',
-  template: '',
-  styleUrl: './textarea.css',
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class PrTextareaStyles {}
 
 /**
  * Turns a native `<textarea>` into a Primer Textarea.
@@ -61,7 +37,9 @@ export class PrTextareaStyles {}
  */
 @Directive({
   selector: 'textarea[prTextarea]',
-  providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrTextarea).prFormField }],
+  providers: [providePrField()],
+  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  hostDirectives: [PrFieldHost],
   host: {
     // The textarea is its own wrapper: it carries the class and data attributes of Primer React's
     // TextInputBaseWrapper (`ngx-primer/internal`, text-input-wrapper.css).
@@ -72,22 +50,16 @@ export class PrTextareaStyles {}
     '[attr.data-auto-size]': 'autoSize() || null',
     '[attr.data-block]': 'block() || null',
     '[attr.data-contrast]': 'contrast() || null',
-    '[attr.data-validation]': 'prFormField.validationStatus() ?? null',
+    '[attr.data-validation]': 'field.validationStatus() ?? null',
     '[attr.rows]': 'rows()',
     '[attr.cols]': 'cols()',
     '[style.min-height.px]': 'minHeight()',
     '[style.max-height.px]': 'maxHeight()',
-    '[attr.id]': 'prFormField.id()',
-    '[attr.aria-describedby]': 'prFormField.describedBy()',
     // As in Primer React, always `true` or `false`.
-    '[attr.aria-invalid]': "prFormField.ariaInvalid() ?? 'false'",
-    '[attr.aria-required]': 'prFormField.ariaRequired()',
-    // The `required` and `disabled` inputs shadow the DOM properties, so bind them back.
-    '[required]': 'required()',
-    '[disabled]': 'prFormField.disabled()',
+    '[attr.aria-invalid]': "field.ariaInvalid() ?? 'false'",
   },
 })
-export class PrTextarea implements AfterContentChecked {
+export class PrTextarea {
   /** The textarea's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -133,17 +105,13 @@ export class PrTextarea implements AfterContentChecked {
    * the state in text too, e.g. in a Validation Message: color alone does not convey it. Inside a
    * Form Control, the Validation Message sets it; a value set here wins.
    */
-  readonly validationStatus = input<PrTextareaValidationStatus>();
+  readonly validationStatus = input<PrValidationStatus>();
 
-  /** Internal: the Textarea's side of the Form Control contract (`ngx-primer/internal`). */
-  readonly prFormField = new PrFormFieldState('text', this);
+  /** The Textarea's side of the Form Control contract (`ngx-primer/internal`). */
+  protected readonly field = inject(PrFieldState).connect('text', this);
 
   constructor() {
     loadStyles(PrTextInputWrapperStyles);
     loadStyles(PrTextareaStyles);
-  }
-
-  ngAfterContentChecked(): void {
-    this.prFormField.check();
   }
 }

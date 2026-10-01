@@ -47,7 +47,7 @@ Requires Node.js 22.12 or later. Run `npm ci` once, then:
 Layout of the library (`projects/ngx-primer`):
 
 - `<entry-point>/`: one folder per secondary entry point, e.g. `button/` for `ngx-primer/button`. It holds `ng-package.json`, the public API in `index.ts`, the Component, its ported styles, and its tests.
-- `internal/`: the entry point `ngx-primer/internal`, with building blocks that several entry points share: the style loader, ported styles used by more than one Component (Button's look, VisuallyHidden, the text field look, the Validation Message, the box of Checkbox and Radio, the look of CheckboxGroup and RadioGroup), the Button base class and live region, the base classes of CheckboxGroup and RadioGroup, and the contract between the Form Control and its field. It is not public API: no docs page, no SemVer guarantee, and apps must not import it. Entry points import it as `ngx-primer/internal`, never with a relative path (ng-packagr does not allow relative imports across entry points).
+- `internal/`: the entry point `ngx-primer/internal`, with building blocks that several entry points share: the style loader, ported styles used by more than one Component (Button's look, VisuallyHidden, the text field look, the Validation Message, the box of Checkbox and Radio, the look of CheckboxGroup and RadioGroup), the Button base class and live region, the base classes of CheckboxGroup and RadioGroup and of every Validation Message, and the contract between the Form Control and its Field. It is not public API: no docs page, no SemVer guarantee, and apps must not import it. Entry points import it as `ngx-primer/internal`, never with a relative path (ng-packagr does not allow relative imports across entry points).
 - `styles/`: Base Styles (`base.css`), one file per Theme (`themes/`), and `all.css`. In the repo they `@import` `@primer/primitives`; the build inlines those imports.
 - `index.ts`: the primary entry point. It exports nothing on purpose.
 
@@ -64,8 +64,8 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 - **Forms:**
   - Form Directives (`prTextInput`, …) add no `ControlValueAccessor` and no `value` or `checked` model: Reactive Forms, Template-driven Forms, and Signal Forms bind the native element through Angular's own value accessors and field binding. Components with a value of their own (RadioGroup) implement Signal Forms' `FormValueControl` (a `value` model, `touch` output, and `disabled`/`required` inputs), which all three kinds of forms bind without a `ControlValueAccessor`.
   - `<pr-form-control>` wires its field to the label (`for`/`id`), the Caption and Validation Message (`aria-describedby`), and an error Validation Message (`aria-invalid`). It has no `required` and `disabled` inputs: it reads both from the field and its form binding, so the form model is the single source of truth.
-  - A new form Directive joins the Form Control through the contract in `ngx-primer/internal` (`PR_FORM_FIELD`, `PrFormFieldState`), without changes to the Form Control. `projects/ngx-primer/text-input/text-input.ts` is the reference.
-  - `<pr-checkbox-group>` and `<pr-radio-group>` reach their fields through the same contract (`PR_FORM_FIELD_GROUP`): a disabled group disables every field in it, and an error Validation Message marks its Checkboxes invalid.
+  - A new form Directive joins the Form Control through the Field contract in `ngx-primer/internal` (`internal/field.ts`: `providePrField()`, the host directive `PrFieldHost`, and `PrFieldState`), without changes to the Form Control. The state is a `protected` member, so it stays out of the Directive's public API. `projects/ngx-primer/textarea/textarea.ts` is the reference.
+  - `<pr-checkbox-group>` and `<pr-radio-group>` reach their Fields through the same contract (`PR_FIELD_GROUP`): a disabled group disables every Field in it, and an error Validation Message marks its Checkboxes invalid.
 - **Built-in strings:** English defaults, overridable globally via `providePrimerI18n({...})` and per instance via an input.
 - **Overlays:** use `@primer/behaviors` with native `<dialog>` and `popover`. → [ADR 0003](docs/adr/0003-overlays-with-primer-behaviors-not-cdk.md)
 - **Status:** every Component is `experimental` or `stable`. A `stable` Component's API is covered by SemVer.
@@ -95,12 +95,13 @@ Before a Component moves to `stable`, it gets a manual screen reader pass with N
 
 ## Testing and quality
 
-- **Unit and component tests:** Vitest with `@testing-library/angular`. Query by role and label, the way a user would.
+- **Unit and component tests (Seam 1):** Vitest with `@testing-library/angular`, through the public entry points only. Query by role and label, the way a user would.
 - **Test-first for behavior:** keyboard interaction, ARIA, and form integration. CSS is covered by visual tests instead.
 - **Compile checks:** an API that must reject a template at build time (an IconButton without `icon` or `aria-label`) is proven with a fixture in `scripts/compile-checks/fixtures/<entry-point>.ts`. Put the template that must not compile below a marker, `<!-- @expect-error NG8008 Required input 'icon' -->` (the error code, then optionally part of the message), next to the usages that must compile. `npm run test:compile-checks` compiles the fixtures with the workspace's settings and fails on every error without a marker and on every marker without an error. The fixtures are not part of `npm run typecheck`.
-- **End-to-end:** Playwright against the docs examples:
+- **End-to-end (Seam 2):** Playwright against the prerendered docs app:
   - axe checks
   - visual regression in light, dark, and high contrast
+- **Script tests (Seam 3):** `node:test` for the repo's Node scripts (`npm run test:port-drift`, `test:docs-registry`, `test:reference`, `test:octicons`, `test:compile-checks`).
 - **Visual comparison with Primer React:** a semi-automated side-by-side screenshot check. It informs reviews and does not fail the build. See [Reference Comparison](#reference-comparison).
 - **Lint:** angular-eslint, Prettier, and Stylelint.
 
@@ -113,7 +114,7 @@ The docs app is statically prerendered and hosted on GitHub Pages. It uses only 
 - the API: inputs, outputs, and slots with types and defaults, the exported types, and other exports
 - accessibility notes
 
-Guides (Getting started, Theming, Localization) are pages in `projects/docs/src/app/guides/`, each with a route in `app.routes.ts` and a link in the Shell's Guides list. Seam 2 checks each one with axe in `e2e/<guide>.e2e.ts`. The code of the Getting started guide lives in `guides/getting-started-code.ts`, which the [smoke test](#smoke-test) builds in a new app, so keep it free of imports.
+Guides (Getting started, Theming, Localization) are pages in `projects/docs/src/app/guides/`, each with a route in `app.routes.ts` and a link in the Docs Shell's Guides list. Seam 2 checks each one with axe in `e2e/<guide>.e2e.ts`. The code of the Getting started guide lives in `guides/getting-started-code.ts`, which the [smoke test](#smoke-test) builds in a new app, so keep it free of imports.
 
 The docs also offer a switcher for every Theme. Only `light` and `dark` are in the docs' initial stylesheet; every other Theme is a separate, non-injected style bundle (`theme-<file name>.css`, see `styles` in `angular.json`) that the docs load before switching to it.
 

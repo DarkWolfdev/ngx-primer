@@ -121,3 +121,13 @@ _Avoid_: counterpart, reference example
 **Reference Comparison**:
 The manual, semi-automated run that renders every docs example next to its Reference Story in the same Theme and viewport and reports how far the screenshots differ. It informs reviews and never fails a build.
 _Avoid_: visual diff, Primer screenshot check
+
+### Docs and testing
+
+**Docs Shell**:
+The frame of the docs app around every page except the bare example pages: the header with the Theme switcher, the navigation (Guides, Components), and the main area.
+_Avoid_: layout, chrome (both also mean other things)
+
+**Seam**:
+One of the places where the project's tests attach to the code. Seam 1: unit and component tests (Vitest, Testing Library) through the public entry points. Seam 2: end-to-end tests (Playwright, axe, screenshots) against the prerendered docs app. Seam 3: tests of the repo's Node scripts (`node:test`), such as Port Drift and the docs registry.
+_Avoid_: test layer, test level

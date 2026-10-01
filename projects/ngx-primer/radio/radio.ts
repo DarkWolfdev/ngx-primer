@@ -1,15 +1,10 @@
-import {
-  type AfterContentChecked,
-  booleanAttribute,
-  Directive,
-  inject,
-  input,
-} from '@angular/core';
+import { booleanAttribute, Directive, inject, input } from '@angular/core';
 import {
   loadStyles,
-  PR_FORM_FIELD,
   PrCheckboxSharedStyles,
-  PrFormFieldState,
+  PrFieldHost,
+  PrFieldState,
+  providePrField,
 } from 'ngx-primer/internal';
 import { PrRadioStyles } from './radio-styles';
 
@@ -45,21 +40,18 @@ import { PrRadioStyles } from './radio-styles';
  */
 @Directive({
   selector: 'input[type=radio][prRadio]',
-  providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrRadio).prFormField }],
+  providers: [providePrField()],
+  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  hostDirectives: [PrFieldHost],
   host: {
     // `.pr-Checkbox-Input` is the box shared with Checkbox (`ngx-primer/internal`).
     class: 'pr-Checkbox-Input pr-Radio',
     'data-component': 'Radio',
-    '[attr.id]': 'prFormField.id()',
-    '[attr.aria-describedby]': 'prFormField.describedBy()',
     // No `aria-checked`: the native checked state is exposed already. (Primer React sets it from
     // the `checked` prop, which leaves it at "false" for a radio checked by the user.)
-    // The `required` and `disabled` inputs shadow the DOM properties, so bind them back.
-    '[required]': 'required()',
-    '[disabled]': 'prFormField.disabled()',
   },
 })
-export class PrRadio implements AfterContentChecked {
+export class PrRadio {
   /** The input's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -75,16 +67,12 @@ export class PrRadio implements AfterContentChecked {
    */
   readonly disabled = input(false, { transform: booleanAttribute });
 
-  /** Internal: the Radio's side of the Form Control contract (`ngx-primer/internal`). */
-  readonly prFormField = new PrFormFieldState('radio', this);
+  /** The Radio's side of the Form Control contract (`ngx-primer/internal`). */
+  protected readonly field = inject(PrFieldState).connect('radio', this);
 
   constructor() {
     // The shared box first: the Radio's own rules must come later in the document.
     loadStyles(PrCheckboxSharedStyles);
     loadStyles(PrRadioStyles);
-  }
-
-  ngAfterContentChecked(): void {
-    this.prFormField.check();
   }
 }

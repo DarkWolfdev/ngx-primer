@@ -9,13 +9,14 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import {
-  PR_FORM_FIELD,
-  PR_FORM_FIELD_CONTEXT,
-  type PrFormFieldContext,
-  type PrFormValidationStatus,
+  idList,
+  PR_FIELD,
+  PR_FIELD_CONTEXT,
+  type PrFieldContext,
+  type PrValidationStatus,
 } from 'ngx-primer/internal';
 import { PrFormControlCaption } from './form-control-caption';
-import { FORM_CONTROL_PARTS, type FormControlParts } from './form-control-context';
+import { PR_FORM_CONTROL_PARTS, type PrFormControlParts } from './form-control-context';
 import { PrFormControlLabel } from './form-control-label';
 import { PrFormControlLeadingVisual } from './form-control-leading-visual';
 import { PrFormControlValidation } from './form-control-validation';
@@ -113,8 +114,8 @@ let nextId = 0;
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    { provide: PR_FORM_FIELD_CONTEXT, useExisting: forwardRef(() => PrFormControl) },
-    { provide: FORM_CONTROL_PARTS, useExisting: forwardRef(() => PrFormControl) },
+    { provide: PR_FIELD_CONTEXT, useExisting: forwardRef(() => PrFormControl) },
+    { provide: PR_FORM_CONTROL_PARTS, useExisting: forwardRef(() => PrFormControl) },
   ],
   host: {
     'data-component': 'FormControl',
@@ -124,14 +125,14 @@ let nextId = 0;
     '[attr.data-has-leading-visual]': "horizontal() && leadingVisual() ? '' : null",
   },
 })
-export class PrFormControl implements PrFormFieldContext, FormControlParts {
+export class PrFormControl implements PrFieldContext, PrFormControlParts {
   /**
    * The layout. Checkbox and radio fields always get `horizontal`; other fields `vertical` unless
    * set here.
    */
   readonly layout = input<PrFormControlLayout>('vertical');
 
-  private readonly field = contentChild(PR_FORM_FIELD);
+  private readonly field = contentChild(PR_FIELD);
   protected readonly label = contentChild(PrFormControlLabel);
   private readonly caption = contentChild(PrFormControlCaption);
   protected readonly validation = contentChild(PrFormControlValidation);
@@ -141,8 +142,8 @@ export class PrFormControl implements PrFormFieldContext, FormControlParts {
     () => this.layout() === 'horizontal' || (this.field()?.kind ?? 'text') !== 'text',
   );
 
-  // The Form Control <-> field contract (PrFormFieldContext, `ngx-primer/internal`) and what the
-  // parts read (FormControlParts). Internal: apps don't use these members.
+  // The Form Control <-> field contract (PrFieldContext, `ngx-primer/internal`) and what the
+  // parts read (PrFormControlParts). Internal: apps don't use these members.
 
   private readonly generatedId = `pr-form-control-${++nextId}`;
 
@@ -159,17 +160,14 @@ export class PrFormControl implements PrFormFieldContext, FormControlParts {
   readonly disabled = computed(() => this.field()?.disabled() ?? false);
   readonly hasCaption = computed(() => !!this.caption());
   /** The variant of the Validation Message, while it is shown. */
-  readonly validationStatus = computed<PrFormValidationStatus | undefined>(() =>
+  readonly validationStatus = computed<PrValidationStatus | undefined>(() =>
     this.horizontal() ? undefined : this.validation()?.variant(),
   );
   /** Validation Message first, then Caption, as in Primer React. */
-  readonly describedBy = computed(
-    () =>
-      [
-        this.validationStatus() ? this.validationMessageId : null,
-        this.hasCaption() ? this.captionId : null,
-      ]
-        .filter(Boolean)
-        .join(' ') || null,
+  readonly describedBy = computed(() =>
+    idList(
+      this.validationStatus() ? this.validationMessageId : null,
+      this.hasCaption() ? this.captionId : null,
+    ),
   );
 }

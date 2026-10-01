@@ -1,5 +1,4 @@
 import {
-  type AfterContentChecked,
   booleanAttribute,
   Directive,
   ElementRef,
@@ -10,16 +9,13 @@ import {
 } from '@angular/core';
 import {
   loadStyles,
-  PR_FORM_FIELD,
   PrCheckboxSharedStyles,
-  PrFormFieldState,
+  PrFieldHost,
+  PrFieldState,
+  type PrValidationStatus,
+  providePrField,
 } from 'ngx-primer/internal';
 import { PrCheckboxStyles } from './checkbox-styles';
-
-/**
- * The validation state of a Checkbox. Matches `validationStatus` on Primer React's `Checkbox`.
- */
-export type PrCheckboxValidationStatus = 'error' | 'success';
 
 /**
  * Turns a native `<input type="checkbox">` into a Primer Checkbox.
@@ -43,27 +39,23 @@ export type PrCheckboxValidationStatus = 'error' | 'success';
  */
 @Directive({
   selector: 'input[type=checkbox][prCheckbox]',
-  providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrCheckbox).prFormField }],
+  providers: [providePrField()],
+  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  hostDirectives: [PrFieldHost],
   host: {
     // `.pr-Checkbox-Input` is the box shared with Radio (`ngx-primer/internal`).
     class: 'pr-Checkbox-Input pr-Checkbox',
     'data-component': 'Checkbox',
-    '[attr.id]': 'prFormField.id()',
-    '[attr.aria-describedby]': 'prFormField.describedBy()',
-    '[attr.aria-invalid]': 'prFormField.ariaInvalid()',
-    '[attr.aria-required]': 'prFormField.ariaRequired()',
+    '[attr.aria-invalid]': 'field.ariaInvalid()',
     // Browsers expose the `indeterminate` property as "mixed" already; the attribute makes it
     // explicit, as in Primer React. It is set only while the property is, so the two never
     // disagree (a native checkbox's checked state comes from `checked`).
     '[indeterminate]': 'mixed()',
     '[attr.aria-checked]': "mixed() ? 'mixed' : null",
-    // The `required` and `disabled` inputs shadow the DOM properties, so bind them back.
-    '[required]': 'required()',
-    '[disabled]': 'prFormField.disabled()',
     '(change)': 'onChange()',
   },
 })
-export class PrCheckbox implements AfterContentChecked {
+export class PrCheckbox {
   /** The input's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -99,10 +91,10 @@ export class PrCheckbox implements AfterContentChecked {
    * Sets `aria-invalid="true"` for `error`. A single Checkbox has no validation look, as in Primer
    * React: explain the problem in text, e.g. in the Validation Message of a CheckboxGroup.
    */
-  readonly validationStatus = input<PrCheckboxValidationStatus>();
+  readonly validationStatus = input<PrValidationStatus>();
 
-  /** Internal: the Checkbox's side of the Form Control contract (`ngx-primer/internal`). */
-  readonly prFormField = new PrFormFieldState('checkbox', this);
+  /** The Checkbox's side of the Form Control contract (`ngx-primer/internal`). */
+  protected readonly field = inject(PrFieldState).connect('checkbox', this);
 
   /** The indeterminate state shown: the input's value until a toggle ends it. */
   protected readonly mixed = linkedSignal(() => this.indeterminate());
@@ -113,10 +105,6 @@ export class PrCheckbox implements AfterContentChecked {
     // The shared box first: the Checkbox's own rules must come later in the document.
     loadStyles(PrCheckboxSharedStyles);
     loadStyles(PrCheckboxStyles);
-  }
-
-  ngAfterContentChecked(): void {
-    this.prFormField.check();
   }
 
   protected onChange(): void {

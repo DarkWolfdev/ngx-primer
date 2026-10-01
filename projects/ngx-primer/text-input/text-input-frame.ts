@@ -8,7 +8,12 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { PrIconButton } from 'ngx-primer/icon-button';
-import { loadStyles, PrButtonStyles, PrTextInputWrapperStyles } from 'ngx-primer/internal';
+import {
+  loadStyles,
+  PR_FIELD,
+  PrButtonStyles,
+  PrTextInputWrapperStyles,
+} from 'ngx-primer/internal';
 import { PrOcticon, type PrOcticonData } from 'ngx-primer/octicons';
 import { PR_TEXT_INPUT_FRAME, PrTextInput } from './text-input';
 import { PrTextInputFrameStyles } from './text-input-frame-styles';
@@ -82,12 +87,12 @@ import { PrTextInputFrameStyles } from './text-input-frame-styles';
     '[attr.data-trailing-action]': "trailingAction() ? 'true' : null",
     '[attr.data-no-trailing-action]': "trailingAction() ? null : 'true'",
     '[attr.data-focused]': "inputFocused() ? 'true' : null",
-    '[attr.data-size]': 'field()?.size() ?? null',
-    '[attr.data-block]': 'field()?.block() || null',
-    '[attr.data-contrast]': 'field()?.contrast() || null',
-    '[attr.data-monospace]': 'field()?.monospace() || null',
-    '[attr.data-validation]': 'field()?.prFormField.validationStatus() ?? null',
-    '[attr.data-disabled]': 'field()?.prFormField.disabled() || null',
+    '[attr.data-size]': 'textInput()?.size() ?? null',
+    '[attr.data-block]': 'textInput()?.block() || null',
+    '[attr.data-contrast]': 'textInput()?.contrast() || null',
+    '[attr.data-monospace]': 'textInput()?.monospace() || null',
+    '[attr.data-validation]': 'field()?.validationStatus() ?? null',
+    '[attr.data-disabled]': 'field()?.disabled() || null',
     '(click)': 'focusInput($event)',
     '(focusin)': 'trackFocus($event, true)',
     '(focusout)': 'trackFocus($event, false)',
@@ -101,8 +106,10 @@ export class PrTextInputFrame {
   readonly trailingVisual = input<PrOcticonData>();
 
   /** The projected `<input prTextInput>`. */
-  protected readonly field = contentChild(PrTextInput);
-  private readonly fieldElement = contentChild<PrTextInput, ElementRef<HTMLInputElement>>(
+  protected readonly textInput = contentChild(PrTextInput);
+  /** The projected input's side of the Form Control contract: its validation and disabled state. */
+  protected readonly field = contentChild(PR_FIELD);
+  private readonly inputElement = contentChild<PrTextInput, ElementRef<HTMLInputElement>>(
     PrTextInput,
     { read: ElementRef },
   );
@@ -125,11 +132,11 @@ export class PrTextInputFrame {
   }
 
   protected focusInput(event: MouseEvent): void {
-    const field = this.fieldElement()?.nativeElement;
-    if (field && event.target !== field) field.focus();
+    const input = this.inputElement()?.nativeElement;
+    if (input && event.target !== input) input.focus();
   }
 
   protected trackFocus(event: FocusEvent, focused: boolean): void {
-    if (event.target === this.fieldElement()?.nativeElement) this.inputFocused.set(focused);
+    if (event.target === this.inputElement()?.nativeElement) this.inputFocused.set(focused);
   }
 }

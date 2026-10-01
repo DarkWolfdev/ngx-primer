@@ -1,23 +1,15 @@
-import {
-  type AfterContentChecked,
-  booleanAttribute,
-  Directive,
-  inject,
-  InjectionToken,
-  input,
-} from '@angular/core';
+import { booleanAttribute, Directive, inject, InjectionToken, input } from '@angular/core';
 import {
   loadStyles,
-  PR_FORM_FIELD,
-  PrFormFieldState,
+  PrFieldHost,
+  PrFieldState,
   PrTextInputWrapperStyles,
+  type PrValidationStatus,
+  providePrField,
 } from 'ngx-primer/internal';
 
 /** The size step of a TextInput. Matches `size` on Primer React's `TextInput`. */
 export type PrTextInputSize = 'small' | 'medium' | 'large';
-
-/** The validation state of a TextInput. Matches `validationStatus` on Primer React's `TextInput`. */
-export type PrTextInputValidationStatus = 'error' | 'success';
 
 /**
  * Provided by the `<pr-text-input>` Frame (`PrTextInputFrame`). A TextInput inside a Frame leaves
@@ -53,7 +45,9 @@ export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME
  */
 @Directive({
   selector: 'input[prTextInput]',
-  providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrTextInput).prFormField }],
+  providers: [providePrField()],
+  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  hostDirectives: [PrFieldHost],
   host: {
     // Without a Frame, the input is its own wrapper: it carries the classes and data attributes
     // of Primer React's TextInputWrapper (`ngx-primer/internal`, text-input-wrapper.css).
@@ -70,17 +64,11 @@ export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME
     '[attr.data-block]': 'framed ? null : (block() || null)',
     '[attr.data-contrast]': 'framed ? null : (contrast() || null)',
     '[attr.data-monospace]': 'framed ? null : (monospace() || null)',
-    '[attr.data-validation]': 'framed ? null : (prFormField.validationStatus() ?? null)',
-    '[attr.id]': 'prFormField.id()',
-    '[attr.aria-describedby]': 'prFormField.describedBy()',
-    '[attr.aria-invalid]': 'prFormField.ariaInvalid()',
-    '[attr.aria-required]': 'prFormField.ariaRequired()',
-    // The `required` and `disabled` inputs shadow the DOM properties, so bind them back.
-    '[required]': 'required()',
-    '[disabled]': 'prFormField.disabled()',
+    '[attr.data-validation]': 'framed ? null : (field.validationStatus() ?? null)',
+    '[attr.aria-invalid]': 'field.ariaInvalid()',
   },
 })
-export class PrTextInput implements AfterContentChecked {
+export class PrTextInput {
   /** The input's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -117,19 +105,15 @@ export class PrTextInput implements AfterContentChecked {
    * the state in text too, e.g. in a Validation Message: color alone does not convey it. Inside a
    * Form Control, the Validation Message sets it; a value set here wins.
    */
-  readonly validationStatus = input<PrTextInputValidationStatus>();
+  readonly validationStatus = input<PrValidationStatus>();
 
-  /** Internal: the TextInput's side of the Form Control contract (`ngx-primer/internal`). */
-  readonly prFormField = new PrFormFieldState('text', this);
+  /** The TextInput's side of the Form Control contract (`ngx-primer/internal`). */
+  protected readonly field = inject(PrFieldState).connect('text', this);
 
   /** Whether a `<pr-text-input>` Frame around the input carries its look. */
   protected readonly framed = inject(PR_TEXT_INPUT_FRAME, { optional: true }) !== null;
 
   constructor() {
     loadStyles(PrTextInputWrapperStyles);
-  }
-
-  ngAfterContentChecked(): void {
-    this.prFormField.check();
   }
 }

@@ -1,6 +1,5 @@
 import { isPlatformBrowser } from '@angular/common';
 import {
-  type AfterContentChecked,
   type AfterViewChecked,
   booleanAttribute,
   ChangeDetectionStrategy,
@@ -16,30 +15,16 @@ import {
 import { NgControl } from '@angular/forms';
 import {
   loadStyles,
-  PR_FORM_FIELD,
-  PrFormFieldState,
+  PrFieldHost,
+  PrFieldState,
   PrTextInputWrapperStyles,
+  type PrValidationStatus,
+  providePrField,
 } from 'ngx-primer/internal';
+import { PrSelectStyles } from './select-styles';
 
 /** The size step of a Select. Matches `size` on Primer React's `Select`. */
 export type PrSelectSize = 'small' | 'medium' | 'large';
-
-/** The validation state of a Select. Matches `validationStatus` on Primer React's `Select`. */
-export type PrSelectValidationStatus = 'error' | 'success';
-
-/**
- * Style loader for the Select's own styles (`select.css`). Not exported: only PrSelect loads it,
- * after the shared text field styles, so its rules win over theirs.
- */
-@Component({
-  // Every loader needs its own selector (NG0912). Never rendered.
-  selector: 'pr-select-styles',
-  template: '',
-  styleUrl: './select.css',
-  encapsulation: ViewEncapsulation.None,
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-export class PrSelectStyles {}
 
 /**
  * Turns a native `<select>` into a Primer Select. Its options stay the native `<option>` and
@@ -94,7 +79,9 @@ export class PrSelectStyles {}
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrSelect).prFormField }],
+  providers: [providePrField()],
+  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  hostDirectives: [PrFieldHost],
   host: {
     // The select is its own wrapper: it carries the classes and data attributes of Primer
     // React's TextInputWrapper (`ngx-primer/internal`, text-input-wrapper.css) and draws the
@@ -108,19 +95,13 @@ export class PrSelectStyles {}
     '[attr.placeholder]': 'null',
     '[attr.data-size]': 'size() ?? null',
     '[attr.data-block]': 'block() || null',
-    '[attr.data-validation]': 'prFormField.validationStatus() ?? null',
+    '[attr.data-validation]': 'field.validationStatus() ?? null',
     '[attr.data-hasplaceholder]': "placeholder() ? 'true' : 'false'",
-    '[attr.id]': 'prFormField.id()',
-    '[attr.aria-describedby]': 'prFormField.describedBy()',
     // As in Primer React, always `true` or `false`.
-    '[attr.aria-invalid]': "prFormField.ariaInvalid() ?? 'false'",
-    '[attr.aria-required]': 'prFormField.ariaRequired()',
-    // The `required` and `disabled` inputs shadow the DOM properties, so bind them back.
-    '[required]': 'required()',
-    '[disabled]': 'prFormField.disabled()',
+    '[attr.aria-invalid]': "field.ariaInvalid() ?? 'false'",
   },
 })
-export class PrSelect implements AfterContentChecked, AfterViewChecked {
+export class PrSelect implements AfterViewChecked {
   /** The select's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
 
@@ -158,13 +139,13 @@ export class PrSelect implements AfterContentChecked, AfterViewChecked {
    * the state in text too, e.g. in a Validation Message: color alone does not convey it. Inside a
    * Form Control, the Validation Message sets it; a value set here wins.
    */
-  readonly validationStatus = input<PrSelectValidationStatus>();
+  readonly validationStatus = input<PrValidationStatus>();
 
-  /** Internal: the Select's side of the Form Control contract (`ngx-primer/internal`). */
-  readonly prFormField = new PrFormFieldState('text', this);
+  /** The Select's side of the Form Control contract (`ngx-primer/internal`). */
+  protected readonly field = inject(PrFieldState).connect('text', this);
 
   /** Primer React: the placeholder option is `disabled` and `hidden` when the select is required. */
-  protected readonly placeholderLocked = computed(() => this.prFormField.required());
+  protected readonly placeholderLocked = computed(() => this.field.required());
 
   private readonly select: HTMLSelectElement = inject(ElementRef).nativeElement;
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
@@ -179,10 +160,6 @@ export class PrSelect implements AfterContentChecked, AfterViewChecked {
   constructor() {
     loadStyles(PrTextInputWrapperStyles);
     loadStyles(PrSelectStyles);
-  }
-
-  ngAfterContentChecked(): void {
-    this.prFormField.check();
   }
 
   ngAfterViewChecked(): void {

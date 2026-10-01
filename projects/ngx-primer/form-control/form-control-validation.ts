@@ -3,15 +3,11 @@ import {
   Component,
   computed,
   inject,
-  input,
   ViewEncapsulation,
 } from '@angular/core';
-import { loadStyles, PrInputValidationStyles } from 'ngx-primer/internal';
-import { AlertFillIcon, CheckCircleFillIcon, PrOcticon } from 'ngx-primer/octicons';
-import { FORM_CONTROL_PARTS } from './form-control-context';
-
-/** The variant of a Validation Message. Matches `variant` on Primer React's `FormControl.Validation`. */
-export type PrFormControlValidationVariant = 'error' | 'success';
+import { PrValidationMessageBase } from 'ngx-primer/internal';
+import { PrOcticon } from 'ngx-primer/octicons';
+import { PR_FORM_CONTROL_PARTS } from './form-control-context';
 
 /**
  * The Validation Message of a Form Control: whether the value is valid, and what is wrong with
@@ -35,29 +31,14 @@ export type PrFormControlValidationVariant = 'error' | 'success';
     <span aria-hidden="true" class="pr-InputValidation-ValidationIcon">
       <pr-octicon [icon]="icon()" [size]="12" />
     </span>
-    <span class="pr-InputValidation-ValidationText" [id]="parts.validationMessageId"
-      ><ng-content
-    /></span>
+    <span class="pr-InputValidation-ValidationText" [id]="messageId()"><ng-content /></span>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'pr-InputValidation',
-    'data-component': 'FormControl.Validation',
-    '[attr.data-validation-status]': 'variant()',
-  },
+  host: { 'data-component': 'FormControl.Validation' },
 })
-export class PrFormControlValidation {
-  /** Whether the message reports an error or a success. */
-  readonly variant = input.required<PrFormControlValidationVariant>();
+export class PrFormControlValidation extends PrValidationMessageBase {
+  private readonly parts = inject(PR_FORM_CONTROL_PARTS);
 
-  protected readonly parts = inject(FORM_CONTROL_PARTS);
-
-  protected readonly icon = computed(() =>
-    this.variant() === 'error' ? AlertFillIcon : CheckCircleFillIcon,
-  );
-
-  constructor() {
-    loadStyles(PrInputValidationStyles);
-  }
+  protected readonly messageId = computed(() => this.parts.validationMessageId);
 }

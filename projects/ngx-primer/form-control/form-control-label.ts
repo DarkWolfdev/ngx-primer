@@ -7,7 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
-import { FORM_CONTROL_PARTS } from './form-control-context';
+import { PR_FORM_CONTROL_PARTS } from './form-control-context';
 
 /**
  * The label of a Form Control, on a native `<label>`. Its text is the field's accessible name.
@@ -68,7 +68,7 @@ export class PrFormControlLabel {
    */
   readonly requiredIndicator = input(true, { transform: booleanAttribute });
 
-  protected readonly parts = inject(FORM_CONTROL_PARTS);
+  protected readonly parts = inject(PR_FORM_CONTROL_PARTS);
 
   protected readonly showRequiredText = computed(
     () => this.parts.required() || this.requiredText() !== undefined,

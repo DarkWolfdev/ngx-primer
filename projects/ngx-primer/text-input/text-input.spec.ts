@@ -9,7 +9,7 @@ import {
 import { FormField, disabled, form } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { PrTextInput, type PrTextInputValidationStatus } from 'ngx-primer/text-input';
+import { PrTextInput, type PrValidationStatus } from 'ngx-primer/text-input';
 
 describe('PrTextInput', () => {
   it('keeps the native textbox and its label', async () => {
@@ -103,7 +103,7 @@ describe('PrTextInput', () => {
         `<input prTextInput [validationStatus]="status" aria-label="Name" />`,
         {
           imports: [PrTextInput],
-          componentProperties: { status: 'error' as PrTextInputValidationStatus | undefined },
+          componentProperties: { status: 'error' as PrValidationStatus | undefined },
         },
       );
 

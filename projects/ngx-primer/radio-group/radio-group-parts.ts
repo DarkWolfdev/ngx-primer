@@ -83,9 +83,7 @@ export class PrRadioGroupCaption extends PrCheckboxOrRadioGroupCaptionBase {}
     <span aria-hidden="true" class="pr-InputValidation-ValidationIcon">
       <pr-octicon [icon]="icon()" [size]="12" />
     </span>
-    <span class="pr-InputValidation-ValidationText" [id]="group.validationMessageId()"
-      ><ng-content
-    /></span>
+    <span class="pr-InputValidation-ValidationText" [id]="messageId()"><ng-content /></span>
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
