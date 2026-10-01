@@ -1,0 +1,8 @@
+/* Fixtures for the compile checks (`npm run test:compile-checks`). They are compiled with the workspace's settings (strictTemplates) and must fail exactly where their `@expect-error` markers say, so this project is NOT part of `npm run typecheck`. */
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["./*.ts"]
+}

@@ -47,6 +47,9 @@ jobs:
       - name: Octicon generator tests (Seam 3)
         run: npm run test:octicons
 
+      - name: Compile checks (templates that must not compile)
+        run: npm run test:compile-checks
+
       - name: Build library
         run: npm run build:lib
 
