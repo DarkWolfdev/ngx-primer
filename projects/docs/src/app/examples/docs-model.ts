@@ -1,4 +1,5 @@
 import { Type } from '@angular/core';
+import { ApiEntryPoint } from './api-model';
 
 /**
  * One self-contained example of a Component.
@@ -17,11 +18,53 @@ export interface DocsExample {
   readonly code: string;
 }
 
-/** Everything the docs know about one Component. One file per Component: `component-docs/<slug>/<slug>.docs.ts`. */
+/**
+ * The hand-written part of a Component page. One file per Component:
+ * `component-docs/<entry point>/<entry point>.docs.ts`, exporting `docs`.
+ *
+ * Everything else on the page comes from the library: the title, Status, Primer status, and
+ * Reference Implementation link from the Component's `port.json`, the API table from its code.
+ */
 export interface ComponentDocs {
-  /** URL segment, equal to the entry point name (`button` for `ngx-primer/button`). */
+  readonly examples: readonly DocsExample[];
+  /**
+   * Accessibility notes, one paragraph each. Inline markup: `code`, [text](https://…) for
+   * external links, [text](/components/<slug>) for links within the docs.
+   */
+  readonly accessibility: readonly [string, ...string[]];
+}
+
+/** Our Status of a Component (see CONTEXT.md). */
+export type ComponentStatus = 'experimental' | 'stable';
+
+/** A Component's Port Manifest entry (`port.json`), as far as its page shows it. */
+export interface ComponentPort {
+  /** Name in the Reference Implementation, e.g. `Button`. */
+  readonly component: string;
+  readonly status: ComponentStatus;
+  /** The Component's page on primer.style. */
+  readonly reference: string;
+  readonly portBaseline: string;
+  /** Primer's own status at the Port Baseline, from Primer React's Component metadata. */
+  readonly primerStatus?: string;
+  /** Ported CSS Modules, with their GitHub URL at the Port Baseline. */
+  readonly cssModules: readonly { readonly source: string; readonly url: string }[];
+}
+
+/** One entry of the generated registry (`scripts/docs/registry.mjs`). */
+export interface ComponentPageSource {
+  /** Entry point name, e.g. `button` for `ngx-primer/button`. URL segment of the page. */
+  readonly slug: string;
+  readonly docs: ComponentDocs;
+  readonly port: ComponentPort;
+  readonly api: ApiEntryPoint;
+}
+
+/** Everything the docs know about one Component. */
+export interface DocsPage extends ComponentDocs {
   readonly slug: string;
   /** Display name, as in the Reference Implementation (`Button`). */
   readonly title: string;
-  readonly examples: readonly DocsExample[];
+  readonly port: ComponentPort;
+  readonly api: ApiEntryPoint;
 }

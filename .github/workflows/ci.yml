@@ -38,6 +38,9 @@ jobs:
       - name: Port Drift script tests (Seam 3)
         run: npm run test:port-drift
 
+      - name: Docs registry script tests (Seam 3)
+        run: npm run test:docs-registry
+
       - name: Build library
         run: npm run build:lib
 

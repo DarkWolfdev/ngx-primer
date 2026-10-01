@@ -72,6 +72,10 @@ _Avoid_: icon slot, prefix/suffix
 Our API stability promise for a Component: `experimental` (API may change) or `stable` (covered by SemVer). Independent of the status Primer itself assigns.
 _Avoid_: maturity, alpha/beta
 
+**Primer status**:
+The status Primer assigns to a Component in the Reference Implementation (`alpha`, `beta`, `stable`, `deprecated`, …): the `status` in Primer React's Component metadata at the Port Baseline. Shown in the docs for information only; it can differ from the label on primer.style.
+_Avoid_: upstream status, maturity
+
 ### Porting
 
 **Port**:
@@ -87,5 +91,5 @@ The changes made to a Component in the Reference Implementation since its Port B
 _Avoid_: upstream diff, backlog
 
 **Port Manifest**:
-The machine-readable record of every Component's Port Baseline, the CSS Modules it ports, and its entries in the Reference Implementation's Component metadata: one `port.json` per Component, next to its sources.
+The machine-readable record of every Component's Port Baseline, the CSS Modules it ports, and its entries in the Reference Implementation's Component metadata: one `port.json` per Component, next to its sources. It also holds the Component's Status, Primer status, and Reference Implementation link, and is the single source the docs read them from.
 _Avoid_: port config, mapping

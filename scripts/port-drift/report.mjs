@@ -21,6 +21,13 @@ export function formatReport(report) {
     }
     out.push(`${title}: drift`);
 
+    if (c.primerStatusMismatch) {
+      const { recorded, baseline } = c.primerStatusMismatch;
+      out.push(
+        `  primerStatus: ${c.manifest} records "${recorded}", but @primer/react@${c.portBaseline} says "${baseline ?? '(none)'}"`,
+      );
+    }
+
     for (const m of c.cssModules) {
       const label = `  CSS ${m.source} (ported to ${m.port})`;
       if (m.status === 'removed') out.push(`${label}: removed in ${report.target}`);

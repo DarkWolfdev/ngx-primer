@@ -1,32 +1,139 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { findComponentDocs } from '../examples/component-docs';
+import { ComponentStatus } from '../examples/docs-model';
 import { ExampleFrame } from '../examples/example-frame';
+import { ApiReference } from './api-reference';
+import { Prose } from './prose';
 
-/** The docs page of one Component: `components/<slug>/`. */
+const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
+  experimental: 'The API may still change in any release.',
+  stable: 'The API is covered by semantic versioning.',
+};
+
+/**
+ * The docs page of one Component, `components/<slug>/`. Every Component page has the same
+ * sections: facts from the Component's `port.json` (Status, Reference Implementation, Primer
+ * status, Port Baseline), examples with code, the API generated from the library's code, and
+ * accessibility notes.
+ */
 @Component({
   selector: 'app-component-page',
-  imports: [ExampleFrame, RouterLink],
+  imports: [ApiReference, ExampleFrame, Prose, RouterLink],
   template: `
     @if (docs(); as docs) {
       <h1>{{ docs.title }}</h1>
-      <h2>Examples</h2>
-      @for (example of docs.examples; track example.id) {
-        <section class="example" [attr.aria-labelledby]="'example-' + example.id">
-          <h3 [id]="'example-' + example.id">{{ example.title }}</h3>
-          <app-example-frame class="preview" [slug]="docs.slug" [example]="example" />
-          <pre class="code"><code>{{ example.code }}</code></pre>
-          <a class="open" [routerLink]="['/examples', docs.slug, example.id]"
-            >Open {{ example.title }} example on its own</a
-          >
-        </section>
-      }
+      <dl class="facts">
+        <div>
+          <dt>Status</dt>
+          <dd>
+            <span class="status" [attr.data-status]="docs.port.status">{{ docs.port.status }}</span>
+            {{ statusDescription() }}
+          </dd>
+        </div>
+        <div>
+          <dt>Reference Implementation</dt>
+          <dd>
+            <a [href]="docs.port.reference">{{ docs.title }} in Primer</a>
+          </dd>
+        </div>
+        @if (docs.port.primerStatus) {
+          <div>
+            <dt>Primer status</dt>
+            <dd>
+              {{ docs.port.primerStatus }}
+              <span class="muted">(Primer React's own status at the Port Baseline)</span>
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>Port Baseline</dt>
+          <dd>
+            <code>&#64;primer/react&#64;{{ docs.port.portBaseline }}</code>
+            @for (module of docs.port.cssModules; track module.source) {
+              <span class="muted">
+                · <a [href]="module.url">{{ module.source }}</a>
+              </span>
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <section aria-labelledby="examples">
+        <h2 id="examples">Examples</h2>
+        @for (example of docs.examples; track example.id) {
+          <section class="example" [attr.aria-labelledby]="'example-' + example.id">
+            <h3 [id]="'example-' + example.id">{{ example.title }}</h3>
+            <app-example-frame class="preview" [slug]="docs.slug" [example]="example" />
+            <pre class="code"><code>{{ example.code }}</code></pre>
+            <a class="open" [routerLink]="['/examples', docs.slug, example.id]"
+              >Open {{ example.title }} example on its own</a
+            >
+          </section>
+        }
+      </section>
+
+      <section aria-labelledby="api">
+        <h2 id="api">API</h2>
+        <app-api-reference [api]="docs.api" />
+      </section>
+
+      <section aria-labelledby="accessibility">
+        <h2 id="accessibility">Accessibility</h2>
+        <app-prose [paragraphs]="docs.accessibility" />
+      </section>
     } @else {
       <h1>Not found</h1>
       <p>There is no Component named “{{ component() }}”.</p>
     }
   `,
   styles: `
+    .facts {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      gap: var(--base-size-8) var(--stack-gap-normal);
+      margin-block: 0 var(--stack-gap-spacious);
+    }
+    .facts div {
+      display: contents;
+    }
+    .facts dt {
+      font-weight: var(--base-text-weight-semibold);
+    }
+    .facts dd {
+      margin: 0;
+    }
+    .status {
+      display: inline-block;
+      padding: 0 var(--base-size-8);
+      font-size: var(--text-body-size-small);
+      font-weight: var(--base-text-weight-medium);
+      border: var(--borderWidth-thin) solid;
+      border-radius: var(--borderRadius-full);
+    }
+    .status[data-status='experimental'] {
+      color: var(--fgColor-attention);
+      border-color: var(--borderColor-attention-emphasis);
+    }
+    .status[data-status='stable'] {
+      color: var(--fgColor-success);
+      border-color: var(--borderColor-success-emphasis);
+    }
+    .muted {
+      color: var(--fgColor-muted);
+    }
+    a {
+      color: var(--fgColor-accent);
+    }
+    code {
+      font-family: var(--fontStack-monospace);
+      font-size: 0.9em;
+    }
+    h2 {
+      margin-block: var(--stack-gap-spacious) var(--stack-gap-normal);
+      padding-block-end: var(--base-size-8);
+      border-bottom: var(--borderWidth-thin) solid var(--borderColor-muted);
+    }
     .example {
       margin-block-end: var(--stack-gap-spacious);
     }
@@ -51,7 +158,6 @@ import { ExampleFrame } from '../examples/example-frame';
     .open {
       display: inline-block;
       margin-block-start: var(--base-size-8);
-      color: var(--fgColor-accent);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,4 +167,9 @@ export class ComponentPage {
   readonly component = input.required<string>();
 
   protected readonly docs = computed(() => findComponentDocs(this.component()));
+
+  protected readonly statusDescription = computed(() => {
+    const docs = this.docs();
+    return docs ? STATUS_DESCRIPTIONS[docs.port.status] : '';
+  });
 }

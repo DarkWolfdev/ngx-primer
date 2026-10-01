@@ -10,6 +10,9 @@
 // - Label: its CSS Module and metadata entry are gone
 
 import assert from 'node:assert/strict';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { REGISTRY, WORKSPACE, fakeRegistry, hashTree, runCli } from './helpers.mjs';
@@ -112,6 +115,32 @@ describe('port-drift CLI', () => {
       );
     }
     assert.match(stdout, /^No drift in 4 Components\.$/m);
+  });
+
+  it('reports a primerStatus in port.json that differs from the Port Baseline', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'port-drift-'));
+    try {
+      cpSync(WORKSPACE, root, { recursive: true });
+      const file = join(root, 'projects/ngx-primer/spinner/port.json');
+      writeFileSync(
+        file,
+        JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), primerStatus: 'stable' }),
+      );
+      const { code, stdout } = await runCli(['--target', '1.0.0', '--json'], { root });
+      assert.equal(code, 0);
+      const spinner = JSON.parse(stdout).components.find(
+        (/** @type {{ component: string }} */ c) => c.component === 'Spinner',
+      );
+      assert.equal(spinner.drift, true);
+      assert.deepEqual(spinner.primerStatusMismatch, { recorded: 'stable', baseline: 'alpha' });
+      const text = (await runCli(['--target', '1.0.0', '--component', 'Spinner'], { root })).stdout;
+      assert.match(
+        text,
+        /^ {2}primerStatus: projects\/ngx-primer\/spinner\/port\.json records "stable", but @primer\/react@1\.0\.0 says "alpha"$/m,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it('prints the report as JSON', async () => {

@@ -13,8 +13,7 @@ export type PrButtonSize = 'small' | 'medium' | 'large';
  * `disabled`, `aria-*`) stay untouched. Variant and Size are exposed as
  * `data-variant` and `data-size`, as in Primer React.
  *
- * Reference Implementation: https://primer.style/product/components/button/
- *
+ * @slot default - The Button's label. It is also the Button's accessible name.
  * @example
  * <button prButton variant="primary" size="small">Save</button>
  */

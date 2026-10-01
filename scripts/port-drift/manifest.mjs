@@ -1,18 +1,25 @@
 // @ts-check
 // Loads the Port Manifest: one `port.json` per Component, next to its sources
-// (e.g. `projects/ngx-primer/button/port.json`). Each file maps the Component to its
-// Port Baseline, the CSS Modules it ports, and its entries in Primer React's
-// Component metadata file (`@primer/react/generated/components.json`):
+// (e.g. `projects/ngx-primer/button/port.json`). Each file records the Component's Status,
+// its page in the Reference Implementation, its Port Baseline, Primer's own status at that
+// Port Baseline, the CSS Modules it ports, and its entries in Primer React's Component
+// metadata file (`@primer/react/generated/components.json`):
 //
 //   {
 //     "component": "Button",
+//     "status": "experimental",
+//     "reference": "https://primer.style/product/components/button/",
 //     "portBaseline": "38.40.0",
+//     "primerStatus": "alpha",
 //     "cssModules": [{ "source": "Button/ButtonBase.module.css", "port": "button.css" }],
 //     "metadata": ["button"]
 //   }
 //
 // `source` is relative to `packages/react/src/` in Primer React, `port` is relative to
-// the `port.json` file.
+// the `port.json` file. `primerStatus` is the `status` of the first `metadata` id at the
+// Port Baseline (Port Drift reports a mismatch); it is required exactly when `metadata` is
+// not empty. `reference` is optional here, but the docs app requires it for every
+// Component with a docs page.
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
@@ -29,11 +36,16 @@ export const SEARCH_ROOTS = ['projects'];
  * @property {string} port Ported file, relative to the repo root (forward slashes).
  */
 
+/** @typedef {'experimental' | 'stable'} Status */
+
 /**
  * @typedef {object} ManifestEntry
  * @property {string} file The `port.json`, relative to the repo root (forward slashes).
  * @property {string} component
+ * @property {Status} status Our API stability promise.
+ * @property {string | undefined} reference URL of the Component's page on primer.style.
  * @property {string} portBaseline
+ * @property {string | undefined} primerStatus Primer's own status of `metadata[0]` at the Port Baseline.
  * @property {CssModuleEntry[]} cssModules
  * @property {string[]} metadata Component ids in `generated/components.json`.
  */
@@ -51,7 +63,19 @@ const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const COMPONENT = /^[A-Z][A-Za-z0-9]*$/;
 const METADATA_ID = /^[a-z][a-z0-9_]*$/;
 const SOURCE = /^(?!\/)(?!.*\.\.)[A-Za-z0-9_./-]+\.module\.css$/;
-const KEYS = ['component', 'portBaseline', 'cssModules', 'metadata'];
+const PRIMER_STATUS = /^[a-z]+$/;
+const REFERENCE = /^https:\/\/primer\.style\/\S*$/;
+/** Our Statuses (see CONTEXT.md). */
+export const STATUSES = /** @type {const} */ (['experimental', 'stable']);
+const KEYS = [
+  'component',
+  'status',
+  'reference',
+  'portBaseline',
+  'primerStatus',
+  'cssModules',
+  'metadata',
+];
 
 /** @param {string} path */
 const toPosix = (path) => path.split(sep).join('/');
@@ -102,12 +126,31 @@ export function validateManifest(file, json) {
     if (!KEYS.includes(key)) fail(`unknown key "${key}" (allowed: ${KEYS.join(', ')})`);
   }
 
-  const { component, portBaseline, cssModules, metadata } = data;
+  const { component, status, reference, portBaseline, primerStatus, cssModules, metadata } = data;
   if (typeof component !== 'string' || !COMPONENT.test(component)) {
     fail('"component" must be the Component name in PascalCase, e.g. "Button"');
   }
+  if (
+    typeof status !== 'string' ||
+    !(/** @type {readonly string[]} */ (STATUSES).includes(status))
+  ) {
+    fail(`"status" must be the Component's Status: ${STATUSES.map((s) => `"${s}"`).join(' or ')}`);
+  }
+  if (reference !== undefined && (typeof reference !== 'string' || !REFERENCE.test(reference))) {
+    fail(
+      '"reference" must be a primer.style URL, e.g. "https://primer.style/product/components/button/"',
+    );
+  }
   if (typeof portBaseline !== 'string' || !VERSION.test(portBaseline)) {
     fail('"portBaseline" must be a @primer/react version, e.g. "38.40.0"');
+  }
+  const hasMetadata = Array.isArray(metadata) && metadata.length > 0;
+  if (hasMetadata && (typeof primerStatus !== 'string' || !PRIMER_STATUS.test(primerStatus))) {
+    fail(
+      '"primerStatus" must be the "status" of the first "metadata" id in generated/components.json at the Port Baseline, e.g. "alpha"',
+    );
+  } else if (!hasMetadata && primerStatus !== undefined) {
+    fail('"primerStatus" needs a "metadata" id to come from; remove it or add the id');
   }
 
   /** @type {CssModuleEntry[]} */
@@ -155,7 +198,10 @@ export function validateManifest(file, json) {
     entry: {
       file,
       component: /** @type {string} */ (component),
+      status: /** @type {Status} */ (status),
+      reference: /** @type {string | undefined} */ (reference),
       portBaseline: /** @type {string} */ (portBaseline),
+      primerStatus: /** @type {string | undefined} */ (primerStatus),
       cssModules: modules,
       metadata: ids,
     },

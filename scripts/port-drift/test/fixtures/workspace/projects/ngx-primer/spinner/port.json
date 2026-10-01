@@ -1,6 +1,8 @@
 {
   "component": "Spinner",
+  "status": "experimental",
   "portBaseline": "1.0.0",
+  "primerStatus": "alpha",
   "cssModules": [{ "source": "Spinner/Spinner.module.css", "port": "spinner.css" }],
   "metadata": ["spinner"]
 }

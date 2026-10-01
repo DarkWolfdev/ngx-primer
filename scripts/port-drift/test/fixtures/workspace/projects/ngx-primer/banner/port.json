@@ -1,6 +1,8 @@
 {
   "component": "Banner",
+  "status": "experimental",
   "portBaseline": "1.0.0",
+  "primerStatus": "alpha",
   "cssModules": [{ "source": "Banner/Banner.module.css", "port": "banner.css" }],
   "metadata": ["banner"]
 }
