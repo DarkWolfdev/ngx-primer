@@ -45,6 +45,7 @@ Requires Node.js 22.12 or later. Run `npm ci` once, then:
 Layout of the library (`projects/ngx-primer`):
 
 - `<entry-point>/`: one folder per secondary entry point, e.g. `button/` for `ngx-primer/button`. It holds `ng-package.json`, the public API in `index.ts`, the Component, its ported styles, and its tests.
+- `internal/`: the entry point `ngx-primer/internal`, with building blocks that several entry points share: the style loader, ported styles used by more than one Component (the text field look, the Validation Message), and the contract between the Form Control and its field. It is not public API: no docs page, no SemVer guarantee, and apps must not import it. Entry points import it as `ngx-primer/internal`, never with a relative path (ng-packagr does not allow relative imports across entry points).
 - `styles/`: Base Styles (`base.css`), one file per Theme (`themes/`), and `all.css`. In the repo they `@import` `@primer/primitives`; the build inlines those imports.
 - `index.ts`: the primary entry point. It exports nothing on purpose.
 
@@ -53,10 +54,13 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 ## API conventions
 
 - **Primer's vocabulary, Angular idioms.** Use Primer's Component names, Variants, Sizes, and input names (`variant`, `size`, `leadingVisual`, …).
-- **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
+- **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. On form elements (`<input>`, `<textarea>`, `<select>`) they are Directives, not Components. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
 - **Prefixes:** selectors use `pr` (`pr-form-control`, `prButton`), classes use `Pr` (`PrFormControl`, `PrButton`).
 - **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`. See [Octicons](#octicons).
-- **Forms:** form inputs support both `ControlValueAccessor` and Signal Forms (`FormValueControl` / `FormCheckboxControl`). `<pr-form-control>` wires the label, Caption, Validation Message, `required`, and `disabled` to its input (IDs, `aria-describedby`, `aria-invalid`).
+- **Forms:**
+  - Form Directives (`prTextInput`, …) add no `ControlValueAccessor` and no `value` or `checked` model: Reactive Forms, Template-driven Forms, and Signal Forms bind the native element through Angular's own value accessors and field binding. Components with a value of their own (RadioGroup) support all three as well.
+  - `<pr-form-control>` wires its field to the label (`for`/`id`), the Caption and Validation Message (`aria-describedby`), and an error Validation Message (`aria-invalid`). It has no `required` and `disabled` inputs: it reads both from the field and its form binding, so the form model is the single source of truth.
+  - A new form Directive joins the Form Control through the contract in `ngx-primer/internal` (`PR_FORM_FIELD`, `PrFormFieldState`), without changes to the Form Control. `projects/ngx-primer/text-input/text-input.ts` is the reference.
 - **Built-in strings:** English defaults, overridable globally via `providePrimerI18n({...})` and per instance via an input.
 - **Overlays:** use `@primer/behaviors` with native `<dialog>` and `popover`. → [ADR 0003](docs/adr/0003-overlays-with-primer-behaviors-not-cdk.md)
 - **Status:** every Component is `experimental` or `stable`. A `stable` Component's API is covered by SemVer.
@@ -65,7 +69,8 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 
 - **Port, don't invent.** Component styles are ported from Primer React's CSS Modules. Every ported file starts with a header comment naming its source path and `@primer/react` version (its **Port Baseline**).
 - **Mechanics:**
-  - styles ship with the Component, using `ViewEncapsulation.None`
+  - styles ship with the Component, using `ViewEncapsulation.None`. Directives, which cannot carry styles, add theirs through the internal style loader (`loadStyles(...)` from `ngx-primer/internal`): once per application, also in the server-rendered HTML. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
+  - styles that several Components share live in `internal/`, and every Component that uses them lists them in its `port.json`
   - classes are stable and prefixed (`.pr-Button`). A CSS Module's root class becomes `.pr-<Component>`, every other class `.X` becomes `.pr-<Component>-X` with the local name kept verbatim (`.ButtonContent` → `.pr-Button-ButtonContent`)
   - Variant and Size are data attributes (`data-variant`, `data-size`), as in Primer React
 - **Primer variables only.** Every color, spacing, size, radius, shadow, and font value is a Primer variable. Stylelint rejects hard-coded values.

@@ -56,6 +56,10 @@ _Avoid_: scale, dimension
 The Component that binds an input together with its label, Caption, and Validation Message into one accessible unit. Distinct from Angular's `FormControl` in `@angular/forms`, which models a field's value.
 _Avoid_: form field, field wrapper
 
+**Field**:
+The form element inside a Form Control: a native `<input>`, `<textarea>`, or `<select>` carrying one of our form Directives (`prTextInput`, …). The Form Control labels and describes it, and reads its required and disabled state.
+_Avoid_: control (Angular's form model), input (only one kind of Field)
+
 **Caption**:
 Help text below the label of a Form Control.
 _Avoid_: hint, description, help text
