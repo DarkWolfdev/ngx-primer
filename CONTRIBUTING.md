@@ -41,6 +41,8 @@ Requires Node.js 22.12 or later. Run `npm ci` once, then:
 | `npm run build:lib` | Builds the package into `dist/ngx-primer`, including the self-contained stylesheets.                          |
 | `npm run octicons`  | Generates the Octicon constants from `@primer/octicons` (runs on its own, see [Octicons](#octicons)).         |
 | `npm run build`     | Builds the library and the docs app.                                                                          |
+| `npm run smoke`     | Smoke-tests the packed package in a new Angular app, see [Smoke test](#smoke-test).                           |
+| `npx changeset`     | Adds a changeset for your change, see [Releasing](#releasing).                                                |
 
 Layout of the library (`projects/ngx-primer`):
 
@@ -48,6 +50,8 @@ Layout of the library (`projects/ngx-primer`):
 - `internal/`: the entry point `ngx-primer/internal`, with building blocks that several entry points share: the style loader, ported styles used by more than one Component (Button's look, VisuallyHidden, the text field look, the Validation Message, the box of Checkbox and Radio, the look of CheckboxGroup and RadioGroup), the Button base class and live region, the base classes of CheckboxGroup and RadioGroup, and the contract between the Form Control and its field. It is not public API: no docs page, no SemVer guarantee, and apps must not import it. Entry points import it as `ngx-primer/internal`, never with a relative path (ng-packagr does not allow relative imports across entry points).
 - `styles/`: Base Styles (`base.css`), one file per Theme (`themes/`), and `all.css`. In the repo they `@import` `@primer/primitives`; the build inlines those imports.
 - `index.ts`: the primary entry point. It exports nothing on purpose.
+
+The package's README on npm is the repo's `README.md`: `npm run build:lib` copies it, `LICENSE`, and `THIRD_PARTY_LICENSES` into `dist/ngx-primer`.
 
 Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `paths` in `tsconfig.json`), so tests and the docs app import the library exactly like an app does.
 
@@ -108,6 +112,8 @@ The docs app is statically prerendered and hosted on GitHub Pages. It uses only 
 - examples with code
 - the API: inputs, outputs, and slots with types and defaults, the exported types, and other exports
 - accessibility notes
+
+Guides (Getting started, Theming, Localization) are pages in `projects/docs/src/app/guides/`, each with a route in `app.routes.ts` and a link in the Shell's Guides list. Seam 2 checks each one with axe in `e2e/<guide>.e2e.ts`. The code of the Getting started guide lives in `guides/getting-started-code.ts`, which the [smoke test](#smoke-test) builds in a new app, so keep it free of imports.
 
 The docs also offer a switcher for every Theme. Only `light` and `dark` are in the docs' initial stylesheet; every other Theme is a separate, non-injected style bundle (`theme-<file name>.css`, see `styles` in `angular.json`) that the docs load before switching to it.
 
@@ -210,16 +216,38 @@ Primer's Storybook renders every story inside `data-a11y-link-underlines="true"`
 - The constants are plain object literals, so a bundler keeps only those an app imports. `npm run test:octicons-bundle` checks this against the built package (after `npm run build:lib`): an app importing two Octicons contains exactly those two. CI runs it after the library build.
 - Generator tests: `npm run test:octicons`.
 
-## Releases and Port Drift
+## Releasing
 
 - SemVer, `0.x` until the API is stable. Every user-facing change comes with a changeset.
 - Peer dependency `@angular/core ^22`. A new Angular major means a new ngx-primer major.
 - Each Component records its Port Baseline. A script reports **Port Drift**, meaning CSS and API changes in the Reference Implementation since then. See [Port Drift](#port-drift).
-- CI (GitHub Actions) runs:
-  - lint, typecheck, tests, build
-  - e2e, axe, screenshots
-  - docs deploy
-  - npm publish with provenance
+
+### Changesets
+
+Releases are made with [Changesets](https://changesets.dev). The published package is `projects/ngx-primer` (an npm workspace of the repo); its `publishConfig.directory` points Changesets at the build output, `dist/ngx-primer`.
+
+1. With every user-facing change, run `npx changeset`: pick `ngx-primer`, the bump (`patch`, `minor`, or `major`; in `0.x` a breaking change is a `minor`), and write a summary for the changelog. Commit the new file in `.changeset/` with your change.
+2. When changesets reach `main`, the "Release" workflow (`.github/workflows/release.yml`) opens or updates the pull request "chore(release): version packages". It runs `npm run version-packages`: `changeset version` raises the version in `projects/ngx-primer/package.json`, writes `projects/ngx-primer/CHANGELOG.md`, and deletes the changesets; the lockfile follows.
+3. Merging that pull request releases. The workflow builds the library, runs the [smoke test](#smoke-test), packs `dist/ngx-primer`, publishes it to npm with provenance, and creates the git tag (`ngx-primer@<version>`) and a GitHub Release with the changelog.
+
+npm authenticates the workflow through Trusted Publishing (OIDC), so no npm token is stored in the repo; the publish job runs in the GitHub environment `npm`. Nobody publishes from a local machine: the package's `publishConfig.provenance` makes npm refuse a publish without CI's provenance.
+
+Pull requests opened by the workflow do not trigger other workflows (a limit of the built-in `GITHUB_TOKEN`), so CI does not run on the version pull request. It only changes the version, the changelog, and the lockfile; CI runs again on `main` after the merge.
+
+### Docs deploy
+
+The "Deploy docs" workflow (`.github/workflows/deploy-docs.yml`) builds the docs app on every push to `main` and deploys it to GitHub Pages: [darkwolfdev.github.io/ngx-primer](https://darkwolfdev.github.io/ngx-primer/). The production build prerenders every page with the base href `/ngx-primer/`. `npm run build:docs` also writes `404.html` (a copy of the client-side `index.csr.html`), which GitHub Pages serves for unknown paths; the app then shows its "Page not found" page.
+
+### Smoke test
+
+`npm run smoke` proves that the package works in an app that is not this workspace:
+
+1. It builds the library and packs `dist/ngx-primer` with `npm pack`.
+2. It generates a new Angular app with server rendering (`ng new --ssr`, the workspace's Angular major) in the OS temp folder, outside the repo.
+3. It sets the app up as the [Getting started](https://darkwolfdev.github.io/ngx-primer/getting-started/) guide says: `all.css` in `angular.json`, `providePrimerTheme` in `app.config.ts`, and the guide's form component, read from `projects/docs/src/app/guides/getting-started-code.ts`. It adds the form from the README's "A first form" too, so both code samples are compiled against the package.
+4. It installs the tarball, builds and prerenders the app, starts its Node.js server, and checks the prerendered page and a server-rendered page: Theme attributes, the Form Control's wiring, the Components' classes, styles, and hydration annotations.
+
+Options: `--skip-build` uses the existing `dist/ngx-primer`, `--browser` also opens the server-rendered page in Chromium (Playwright) and checks that it hydrates without console errors and that the form validates and submits, `--keep` keeps the generated app, `--dir <path>` generates it there. It needs network access to the npm registry and takes a few minutes. CI runs it with `--browser` in the Playwright image; the release workflow runs it before every publish.
 
 ## Port Drift
 
