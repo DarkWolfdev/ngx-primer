@@ -7,3 +7,4 @@
 
 export { PrStyleLoader, loadStyles } from './style-loader';
 export { PrTextInputWrapperStyles } from './text-input-wrapper';
+export { PrVisuallyHiddenStyles } from './visually-hidden/visually-hidden';

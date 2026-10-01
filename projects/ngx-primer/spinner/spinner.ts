@@ -12,6 +12,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { injectPrimerI18n } from 'ngx-primer/i18n';
+import { loadStyles, PrVisuallyHiddenStyles } from 'ngx-primer/internal';
 
 /** The size step of a Spinner. Matches `size` on Primer React's `Spinner`. */
 export type PrSpinnerSize = 'small' | 'medium' | 'large';
@@ -126,6 +127,7 @@ export class PrSpinner {
   protected readonly syncDelay = signal<number | null>(null);
 
   constructor() {
+    loadStyles(PrVisuallyHiddenStyles);
     if (!isPlatformBrowser(inject(PLATFORM_ID))) {
       return;
     }

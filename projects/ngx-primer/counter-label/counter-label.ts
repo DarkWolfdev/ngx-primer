@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ViewEncapsulation, input } from '@angular/core';
+import { loadStyles, PrVisuallyHiddenStyles } from 'ngx-primer/internal';
 
 /** The color scheme of a CounterLabel. Matches `variant` on Primer React's `CounterLabel`. */
 export type PrCounterLabelVariant = 'primary' | 'secondary';
@@ -23,9 +24,9 @@ export type PrCounterLabelVariant = 'primary' | 'secondary';
   // "&nbsp;(count)". Content can be projected only once, so the count stays readable and only
   // the parentheses are visually hidden around it.
   template: `
-    <span class="pr-CounterLabel-VisuallyHidden">&nbsp;(</span>
+    <span class="pr-VisuallyHidden">&nbsp;(</span>
     <span class="pr-CounterLabel-Count"><ng-content /></span>
-    <span class="pr-CounterLabel-VisuallyHidden">)</span>
+    <span class="pr-VisuallyHidden">)</span>
   `,
   styleUrl: './counter-label.css',
   encapsulation: ViewEncapsulation.None,
@@ -39,4 +40,8 @@ export type PrCounterLabelVariant = 'primary' | 'secondary';
 export class PrCounterLabel {
   /** The color scheme of the CounterLabel. */
   readonly variant = input<PrCounterLabelVariant>('secondary');
+
+  constructor() {
+    loadStyles(PrVisuallyHiddenStyles);
+  }
 }
