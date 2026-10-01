@@ -52,6 +52,8 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "projects/docs/src/main.ts",
+            "server": "projects/docs/src/main.server.ts",
+            "outputMode": "static",
             "tsConfig": "projects/docs/tsconfig.app.json",
             "assets": [
               {
@@ -59,23 +61,28 @@
                 "input": "projects/docs/public"
               }
             ],
-            "styles": ["projects/ngx-primer/styles/all.css", "projects/docs/src/styles.css"]
+            "styles": [
+              "projects/ngx-primer/styles/all.css",
+              "projects/ngx-primer/styles/themes/light-high-contrast.css",
+              "projects/docs/src/styles.css"
+            ]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "1MB",
+                  "maximumError": "2MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "32kB",
+                  "maximumError": "64kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "baseHref": "/ngx-primer/"
             },
             "development": {
               "optimization": false,

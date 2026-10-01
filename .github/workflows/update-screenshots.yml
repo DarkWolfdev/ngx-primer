@@ -1,0 +1,40 @@
+name: Update screenshots
+
+# Re-renders every Seam 2 screenshot in the CI image and commits the result to the chosen
+# branch. Start it from the Actions tab ("Run workflow") on a pull request's branch.
+# Pushes made with GITHUB_TOKEN do not trigger CI; push again or re-run CI afterwards.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    name: Update screenshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - id: version
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+      - name: Render screenshots in the Playwright image
+        run: >-
+          docker run --rm --ipc=host --volume "$PWD:/work" --workdir /work
+          mcr.microsoft.com/playwright:v${{ steps.version.outputs.version }}-noble
+          bash -c "npm ci && npm run build:docs && rm -rf e2e/snapshots && npx playwright test --update-snapshots"
+
+      - name: Commit changed screenshots
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add e2e/snapshots
+          if git diff --cached --quiet; then
+            echo "Screenshots are up to date."
+          else
+            git commit -m "test: update screenshots"
+            git push
+          fi

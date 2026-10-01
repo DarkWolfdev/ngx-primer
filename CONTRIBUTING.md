@@ -103,6 +103,27 @@ The docs app is statically prerendered and hosted on GitHub Pages. It uses only 
 
 The docs also offer a switcher for every Theme.
 
+### Docs examples and Seam 2
+
+An example is one standalone component that shows one aspect of a Component. Every example is prerendered on its own page, `examples/<entry-point>/<example-id>/`, without docs chrome. `?theme=<Theme>` renders it in a Theme. Seam 2 opens every example in `light`, `dark`, and `light_high_contrast`. It fails on any axe finding (WCAG 2.2 AA) or on a screenshot that differs from the committed one.
+
+To add an example:
+
+1. Open (or create) `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`. It exports `docs: ComponentDocs`. A new folder is picked up automatically (`scripts/docs-registry.mjs` runs before `npm start`, `build:docs`, and `typecheck`).
+2. Add a standalone component that renders the example. Keep its template in a constant and pass the same constant as the example's `code`, so the docs show exactly what runs.
+3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name.
+4. Run `npm run e2e:update` (needs Docker) and commit the new screenshots in `e2e/snapshots/<entry-point>/`. Without Docker, run the "Update screenshots" workflow on your branch in GitHub Actions.
+
+Commands:
+
+- `npm run e2e`: builds the docs app and runs Seam 2 with Playwright.
+- `npm run e2e:docker`: the same with a Linux browser in Docker, so screenshots are compared exactly as in CI.
+- `npm run e2e:update`: the same, and rewrites every screenshot in `e2e/snapshots/` that differs or is missing. Review the diff before committing.
+
+Screenshots exist for Linux only, rendered in the official Playwright image (CI uses the same image). Run `npx playwright install chromium` once before the first local `npm run e2e`. On Windows and macOS, `npm run e2e` checks axe and skips screenshots; `npm run e2e:docker` compares them too. To remove screenshots of deleted examples, delete `e2e/snapshots/` and run `npm run e2e:update`: unchanged files come back byte-identical.
+
+For states that need interaction (focus, hover), add `e2e/<entry-point>.e2e.ts` and use the helpers from `e2e/docs-examples.ts`, e.g. `snapshotName(example, theme, 'focus')`.
+
 ## Releases and Port Drift
 
 - SemVer, `0.x` until the API is stable. Every user-facing change comes with a changeset.
