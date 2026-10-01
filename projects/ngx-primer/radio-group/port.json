@@ -1,0 +1,22 @@
+{
+  "component": "RadioGroup",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/radio-group/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    {
+      "source": "internal/components/CheckboxOrRadioGroup/CheckboxOrRadioGroup.module.css",
+      "port": "../internal/checkbox-or-radio-group.css"
+    },
+    {
+      "source": "internal/components/InputValidation.module.css",
+      "port": "../internal/input-validation.css"
+    },
+    {
+      "source": "internal/components/ValidationAnimationContainer.module.css",
+      "port": "../internal/input-validation.css"
+    }
+  ],
+  "metadata": ["radio_group"]
+}
