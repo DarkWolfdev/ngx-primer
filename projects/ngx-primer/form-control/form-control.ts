@@ -4,8 +4,11 @@ import {
   Component,
   computed,
   contentChild,
+  effect,
   forwardRef,
   input,
+  isDevMode,
+  untracked,
   ViewEncapsulation,
 } from '@angular/core';
 import {
@@ -48,7 +51,7 @@ let nextId = 0;
  *
  * Checkbox and radio fields get the horizontal layout (field, Leading Visual, label, and Caption
  * in a row). A single checkbox or radio shows no Validation Message, as in Primer React: validate
- * the group instead.
+ * the group instead. In dev mode, a projected Validation Message there logs a warning.
  *
  * @slot label[prFormControlLabel] - The label, required. See `PrFormControlLabel`.
  * @slot default - The field, e.g. `<input prTextInput>`.
@@ -170,4 +173,19 @@ export class PrFormControl implements PrFieldContext, PrFormControlParts {
       this.hasCaption() ? this.captionId : null,
     ),
   );
+
+  constructor() {
+    if (isDevMode()) {
+      // As Primer React's FormControl warns.
+      effect(() => {
+        if (this.horizontal() && this.validation()) {
+          untracked(() =>
+            console.warn(
+              'PrFormControl: a Validation Message is not rendered for a single checkbox or radio (or in the horizontal layout). Show it for all options, e.g. in a CheckboxGroup or RadioGroup.',
+            ),
+          );
+        }
+      });
+    }
+  }
 }

@@ -8,6 +8,7 @@ import {
 } from '@angular/forms';
 import { disabled, FormField, form, required } from '@angular/forms/signals';
 import { render, screen } from '@testing-library/angular';
+import { PrCheckbox } from 'ngx-primer/checkbox';
 import {
   PrFormControl,
   PrFormControlCaption,
@@ -648,6 +649,46 @@ describe('PrFormControl', () => {
       );
 
       expect(screen.queryByText('visual')).not.toBeInTheDocument();
+    });
+
+    it('warns in dev mode that a Checkbox or Radio shows no Validation Message', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      try {
+        await render(
+          `<pr-form-control>
+             <input type="checkbox" prCheckbox />
+             <label prFormControlLabel>Accept</label>
+             <pr-form-control-validation variant="error">Accept the terms</pr-form-control-validation>
+           </pr-form-control>`,
+          { imports: [...PARTS, PrCheckbox] },
+        );
+
+        expect(screen.queryByText('Accept the terms')).not.toBeInTheDocument();
+        expect(warn).toHaveBeenCalledWith(
+          'PrFormControl: a Validation Message is not rendered for a single checkbox or radio (or in the horizontal layout). Show it for all options, e.g. in a CheckboxGroup or RadioGroup.',
+        );
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('does not warn about a Validation Message in the vertical layout', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      try {
+        await render(
+          `<pr-form-control>
+             <label prFormControlLabel>Name</label>
+             <input prTextInput />
+             <pr-form-control-validation variant="error">Name cannot be empty</pr-form-control-validation>
+           </pr-form-control>`,
+          { imports: PARTS },
+        );
+
+        expect(screen.getByText('Name cannot be empty')).toBeInTheDocument();
+        expect(warn).not.toHaveBeenCalled();
+      } finally {
+        warn.mockRestore();
+      }
     });
   });
 
