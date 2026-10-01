@@ -89,7 +89,7 @@ Before a Component moves to `stable`, it gets a manual screen reader pass with N
 - **End-to-end:** Playwright against the docs examples:
   - axe checks
   - visual regression in light, dark, and high contrast
-- **Visual comparison with Primer React:** a semi-automated side-by-side screenshot check. It informs reviews and does not fail the build.
+- **Visual comparison with Primer React:** a semi-automated side-by-side screenshot check. It informs reviews and does not fail the build. See [Reference Comparison](#reference-comparison).
 - **Lint:** angular-eslint, Prettier, and Stylelint.
 
 ## Docs
@@ -111,7 +111,7 @@ To add an example:
 
 1. Open (or create) `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`. It exports `docs: ComponentDocs`. A new folder is picked up automatically (`scripts/docs-registry.mjs` runs before `npm start`, `build:docs`, and `typecheck`).
 2. Add a standalone component that renders the example. Keep its template in a constant and pass the same constant as the example's `code`, so the docs show exactly what runs.
-3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name.
+3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name. If Primer React's Storybook has a matching story, add its id as `referenceStory` (see [Reference Comparison](#reference-comparison)).
 4. Run `npm run e2e:update` (needs Docker) and commit the new screenshots in `e2e/snapshots/<entry-point>/`. Without Docker, run the "Update screenshots" workflow on your branch in GitHub Actions.
 
 Commands:
@@ -123,6 +123,29 @@ Commands:
 Screenshots exist for Linux only, rendered in the official Playwright image (CI uses the same image). Run `npx playwright install chromium` once before the first local `npm run e2e`. On Windows and macOS, `npm run e2e` checks axe and skips screenshots; `npm run e2e:docker` compares them too. To remove screenshots of deleted examples, delete `e2e/snapshots/` and run `npm run e2e:update`: unchanged files come back byte-identical.
 
 For states that need interaction (focus, hover), add `e2e/<entry-point>.e2e.ts` and use the helpers from `e2e/docs-examples.ts`, e.g. `snapshotName(example, theme, 'focus')`.
+
+### Reference Comparison
+
+The Reference Comparison renders every docs example next to its **Reference Story**, the story in Primer React's Storybook that shows the same thing. Both sides render in the same browser, Theme (`light`, `dark`, `light_high_contrast`), and viewport (1012×768). The HTML report shows per example and Theme our screenshot, Primer React's, the differing pixels, and their share. Both screenshots are cropped to their content plus a small margin, so the same content lines up pixel for pixel. The value informs reviews; it is not a pass/fail criterion.
+
+To give an example a Reference Story, set `referenceStory` to the story id in the Component's docs file. The id is the key in the Storybook's `index.json` and the `id` in a story URL, e.g. `components-button-features--primary`:
+
+```ts
+{ id: 'primary', title: 'Primary', component: ButtonPrimaryExample, code: primaryTemplate,
+  referenceStory: 'components-button-features--primary' },
+```
+
+The value is most useful when the example has the same content as the story (the same label, for example). Examples without a Reference Story, and ids the Storybook does not know, are listed in the report.
+
+Commands:
+
+- `npm run reference`: builds the docs app and writes the report to `reference-report/index.html`. `npm run reference -- --component button --theme dark` narrows the run; `-- --help` lists all options.
+- `npm run reference:storybook`: builds Primer React's Storybook from the git tag of the Port Baseline (`@primer/react@<version>`) into `.cache/reference-storybook/<version>/`. `npm run reference` does this itself when the folder is missing. It takes about two minutes once per Port Baseline. On Linux it needs git and Node.js; on Windows and macOS it runs in the Playwright Docker image, because Primer React's repository does not check out on Windows.
+- In GitHub Actions: the "Reference Comparison" workflow (`workflow_dispatch`) runs the same and uploads the report as the artifact `reference-report`. It is not part of CI and never fails.
+
+Why a local Storybook build: the hosted Storybook on primer.style is built from Primer React's `main` branch, so it drifts away from the Port Baseline with every release, and a difference in the report could be Port Drift instead of a porting mistake. The local build matches the Port Baseline exactly. To compare against the hosted one anyway (no Docker, no build), pass `--storybook https://primer.style/react/storybook/`; the report then says it is not pinned. Examples of a Component whose Port Baseline differs from the built version are listed as skipped; run again with `--version <its Port Baseline>`.
+
+Primer's Storybook renders every story inside `data-a11y-link-underlines="true"`, so the comparison sets the same attribute on the docs page.
 
 ## Releases and Port Drift
 

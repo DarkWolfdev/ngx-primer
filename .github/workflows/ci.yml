@@ -38,6 +38,9 @@ jobs:
       - name: Port Drift script tests (Seam 3)
         run: npm run test:port-drift
 
+      - name: Reference Comparison script tests
+        run: npm run test:reference
+
       - name: Build library
         run: npm run build:lib
 
