@@ -72,10 +72,6 @@ export function parseInline(text: string): InlineSegment[] {
     p:last-child {
       margin-block-end: 0;
     }
-    /* Links inside running text are underlined, not told apart by color alone (WCAG 1.4.1). */
-    a {
-      text-decoration: underline;
-    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
