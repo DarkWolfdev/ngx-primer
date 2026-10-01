@@ -24,7 +24,30 @@ Everything in the repo is written in English: code, comments, commit messages, d
 - **Angular v22.** Standalone only, signals (`input()`, `output()`, `model()`), `OnPush`, zoneless-compatible, no NgModules.
 - **SSR- and hydration-safe** is a hard requirement: access browser APIs only inside `afterNextRender` / `afterRenderEffect`, and render the same markup on server and client.
 - **Workspace:** Angular CLI with `projects/ngx-primer` (library, `ng-packagr`) and `projects/docs` (docs app).
-- **One secondary entry point per Component** (`ngx-primer/button`, `ngx-primer/form-control`, …). Components with Status `experimental` live under `ngx-primer/experimental/…`.
+- **One secondary entry point per Component** (`ngx-primer/button`, `ngx-primer/form-control`, …).
+  - In `0.x`, every Component lives under its final path. Its Status is only documented, so moving to `stable` never changes an import path.
+  - From `1.0` on, newly added Components with Status `experimental` live under `ngx-primer/experimental/…` until they become `stable`.
+
+## Development
+
+Requires Node.js 22.12 or later. Run `npm ci` once, then:
+
+| Command             | What it does                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| `npm start`         | Serves the docs app.                                                                        |
+| `npm test`          | Runs the unit and component tests (Vitest, jsdom). `npm run test:watch` keeps them running. |
+| `npm run lint`      | ESLint, Stylelint, and Prettier (check only). `npm run format` fixes formatting.            |
+| `npm run typecheck` | Type-checks library, tests, and docs app, including templates.                              |
+| `npm run build:lib` | Builds the package into `dist/ngx-primer`, including the self-contained stylesheets.        |
+| `npm run build`     | Builds the library and the docs app.                                                        |
+
+Layout of the library (`projects/ngx-primer`):
+
+- `<entry-point>/`: one folder per secondary entry point, e.g. `button/` for `ngx-primer/button`. It holds `ng-package.json`, the public API in `index.ts`, the Component, its ported styles, and its tests.
+- `styles/`: Base Styles (`base.css`), one file per Theme (`themes/`), and `all.css`. In the repo they `@import` `@primer/primitives`; the build inlines those imports.
+- `index.ts`: the primary entry point. It exports nothing on purpose.
+
+Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `paths` in `tsconfig.json`), so tests and the docs app import the library exactly like an app does.
 
 ## API conventions
 
@@ -42,7 +65,7 @@ Everything in the repo is written in English: code, comments, commit messages, d
 - **Port, don't invent.** Component styles are ported from Primer React's CSS Modules. Every ported file starts with a header comment naming its source path and `@primer/react` version (its **Port Baseline**).
 - **Mechanics:**
   - styles ship with the Component, using `ViewEncapsulation.None`
-  - classes are stable and prefixed (`.pr-Button`)
+  - classes are stable and prefixed (`.pr-Button`). A CSS Module's root class becomes `.pr-<Component>`, every other class `.X` becomes `.pr-<Component>-X` with the local name kept verbatim (`.ButtonContent` → `.pr-Button-ButtonContent`)
   - Variant and Size are data attributes (`data-variant`, `data-size`), as in Primer React
 - **Primer variables only.** Every color, spacing, size, radius, shadow, and font value is a Primer variable. Stylelint rejects hard-coded values.
 - **Global styles:** Base Styles ship as `ngx-primer/styles/base.css`. Each Theme ships as an individually importable CSS file. `ngx-primer/styles/all.css` bundles Base Styles with the light and dark Themes.
