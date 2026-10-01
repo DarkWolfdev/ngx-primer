@@ -290,8 +290,12 @@ export class ApiReference {
 
   protected readonly importStatement = computed(() => {
     const names = this.api().directives.map((directive) => directive.name);
-    return names.length > 0
-      ? `import { ${names.join(', ')} } from '${this.api().importPath}';`
-      : `import { … } from '${this.api().importPath}';`;
+    const from = `from '${this.api().importPath}';`;
+    if (names.length === 0) return `import { … } ${from}`;
+    const line = `import { ${names.join(', ')} } ${from}`;
+    // One name per line once it gets long (as Prettier does), so the block doesn't scroll.
+    return line.length <= 80
+      ? line
+      : ['import {', ...names.map((name) => `  ${name},`), `} ${from}`].join('\n');
   });
 }

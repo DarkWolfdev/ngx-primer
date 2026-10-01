@@ -1,0 +1,92 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/InputValidation.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/InputValidation.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The look of a Validation Message (Form Control, CheckboxGroup, RadioGroup).
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.InputValidation` -> `.pr-InputValidation`,
+ *   `.ValidationIcon` -> `.pr-InputValidation-ValidationIcon`, `.ValidationText` ->
+ *   `.pr-InputValidation-ValidationText`.
+ * - Added after the module: the values of `--inputValidation-iconSize` and
+ *   `--inputValidation-lineHeight`, which Primer React sets inline (InputValidation.tsx) as unitless
+ *   numbers. The unitless `min-height` is invalid and ignored in Primer React too; it is kept so
+ *   both render the same.
+ */
+.pr-InputValidation {
+  display: flex;
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-semibold);
+  /* stylelint-disable-next-line primer/colors */
+  color: var(--inputValidation-fgColor);
+
+  & :where(a) {
+    color: currentColor;
+    text-decoration: underline;
+  }
+
+  &:where([data-validation-status='success']) {
+    --inputValidation-fgColor: var(--fgColor-success);
+  }
+
+  &:where([data-validation-status='error']) {
+    --inputValidation-fgColor: var(--fgColor-danger);
+  }
+}
+
+.pr-InputValidation-ValidationIcon {
+  display: flex;
+  margin-top: var(--base-size-2);
+  margin-inline-end: var(--base-size-4);
+  min-height: var(--inputValidation-iconSize);
+}
+
+.pr-InputValidation-ValidationText {
+  /* stylelint-disable-next-line primer/typography */
+  line-height: var(--inputValidation-lineHeight);
+}
+
+/*
+ * ngx-primer: the inline styles of InputValidation.tsx, inherited by the icon box
+ * (12 * 16/12) and the text (caption line height 16/12).
+ */
+:where(.pr-InputValidation) {
+  --inputValidation-iconSize: 16;
+  --inputValidation-lineHeight: 1.3333333333333333;
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/ValidationAnimationContainer.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/ValidationAnimationContainer.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The fade-in of a Validation Message.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Animation` -> `.pr-ValidationAnimationContainer`.
+ * - The keyframes are global too: `fadeIn` -> `pr-ValidationAnimationContainer-fadeIn`.
+ */
+.pr-ValidationAnimationContainer:where([data-show]) {
+  animation: 170ms pr-ValidationAnimationContainer-fadeIn cubic-bezier(0.44, 0.74, 0.36, 1);
+
+  @media (prefers-reduced-motion) {
+    animation: none;
+  }
+}
+
+@keyframes pr-ValidationAnimationContainer-fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

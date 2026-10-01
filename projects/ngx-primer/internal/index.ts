@@ -12,3 +12,16 @@ export { PrLiveRegion, PR_LIVE_REGION_DELAY_MS } from './live-region';
 export { PrButtonStyles } from './button-styles';
 export { PrButtonBase } from './button-base';
 export type { PrButtonSize, PrButtonVariant } from './button-base';
+
+// The Form Control <-> field contract (form-field.ts) and the Validation Message styles.
+export {
+  PR_FORM_FIELD,
+  PR_FORM_FIELD_CONTEXT,
+  PrFormFieldState,
+  type PrFormField,
+  type PrFormFieldContext,
+  type PrFormFieldInputs,
+  type PrFormFieldKind,
+  type PrFormValidationStatus,
+} from './form-field';
+export { PrInputValidationStyles } from './input-validation';
