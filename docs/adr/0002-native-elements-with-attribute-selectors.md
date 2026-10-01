@@ -6,3 +6,19 @@ Where Primer React wraps a native element (`<Button>`, `<TextInput>`, `<Link>`),
 
 - Wrapper components as in Primer React (`<pr-button>`): closer to the Reference Implementation, but attributes, ARIA, and form behavior must be forwarded, and the DOM gains an extra host element.
 - Headless + styled (like Angular CDK or spartan): a significantly larger and different project.
+
+## Addendum: form elements are Directives with a style loader
+
+Status: accepted (milestone 1, with the first form Component, TextInput).
+
+The decision above holds for form elements, but the mechanics differ. `<input>` is a void element, and `<input>`, `<textarea>`, and `<select>` cannot take a template, so a Component on them would gain nothing. Form elements therefore get attribute **Directives**: `<input prTextInput>`, `<textarea prTextarea>`, `<select prSelect>`, `<input type="checkbox" prCheckbox>`, `<input type="radio" prRadio>`.
+
+- **Styles:** Directives cannot carry styles. Each one loads its ported CSS through an internal style loader: an empty Component with `ViewEncapsulation.None` and a unique selector, created once per application and never rendered, as in Angular CDK's private `_CdkPrivateStyleLoader`. Its styles land in the document `<head>` exactly once, also during server rendering; hydration adopts the server's `<style>`. The loader and styles shared by several Directives live in the entry point `ngx-primer/internal`, which is not public API (no docs page, no SemVer guarantee); entry points import it as `ngx-primer/internal` because ng-packagr does not allow relative imports across entry points.
+- **Forms:** the Directives add no `ControlValueAccessor`. Reactive Forms, Template-driven Forms, and Signal Forms bind the native element through Angular's own value accessors and field binding. A Directive on a form element must not declare a `value` or `checked` model, which would turn the element into a custom control for both `[formField]` and `NgControl`.
+- **Frame for visuals:** Primer React draws a text field's border, background, and focus ring on a wrapper `<span>` around the native input, which also holds Leading Visual, Trailing Visual, and Trailing Action. A bare `<input prTextInput>` is fully styled and usable on its own: it carries the wrapper's classes and data attributes itself. For visuals, the element Component `<pr-text-input>` (the frame) wraps a projected `<input prTextInput>`; the frame then takes the wrapper's styles, and the input inside is unstyled, as in Primer React.
+
+### Considered Options
+
+- Components with attribute selectors on form elements (as for `button[prButton]`): it would carry the styles itself, but its template would be empty or a bare `<ng-content />`, and a template on a void element is misleading. A Directive with the style loader gives the same result.
+- Wrapper Components only (`<pr-text-input>` always required): closer to Primer React's DOM, but every native attribute, ARIA attribute, and form binding would have to be forwarded to an inner input.
+- Global CSS only (`ngx-primer/styles/forms.css`): no loader needed, but apps would have to include an extra stylesheet, and styles would no longer ship with the Component.
