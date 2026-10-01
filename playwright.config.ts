@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 
 // Seam 2: Playwright against the prerendered docs app (see CONTRIBUTING.md, "Docs examples").
 
-const PORT = 4310;
+/** Override with E2E_PORT when several checkouts run Seam 2 at once. */
+const PORT = Number(process.env['E2E_PORT'] ?? 4310);
 /** GitHub Pages base href, as in the production build of the docs app (angular.json). */
 const BASE = '/ngx-primer/';
 const inCI = !!process.env['CI'];
