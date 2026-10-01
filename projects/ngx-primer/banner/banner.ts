@@ -32,7 +32,7 @@ import {
   StopIcon,
   XIcon,
 } from 'ngx-primer/octicons';
-import { BANNER_CONTEXT } from './banner-context';
+import { PR_BANNER_CONTEXT } from './banner-context';
 import { PrBannerPrimaryAction, PrBannerSecondaryAction, PrBannerTitle } from './banner-parts';
 
 /** The kind of message a Banner shows. Matches `variant` on Primer React's `Banner`. */
@@ -154,7 +154,7 @@ export class PrBannerStyles {}
   `,
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: BANNER_CONTEXT, useFactory: () => inject(PrBanner) }],
+  providers: [{ provide: PR_BANNER_CONTEXT, useFactory: () => inject(PrBanner) }],
   host: {
     class: 'pr-Banner',
     'data-component': 'Banner',

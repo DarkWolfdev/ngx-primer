@@ -7,7 +7,7 @@ import {
   input,
   ViewEncapsulation,
 } from '@angular/core';
-import { BANNER_CONTEXT } from './banner-context';
+import { PR_BANNER_CONTEXT } from './banner-context';
 
 /**
  * The title of a Banner as a heading of your choice, for a Banner that should not use an `h2`
@@ -36,7 +36,7 @@ export class PrBannerTitle {
   /** The heading's id. Leave it unset to use the id the Banner generates. */
   readonly id = input<string>();
 
-  private readonly context = inject(BANNER_CONTEXT, { optional: true });
+  private readonly context = inject(PR_BANNER_CONTEXT, { optional: true });
 
   /** The id the heading has: `id`, else the Banner's generated title id. Internal. */
   readonly resolvedId = computed(() => this.id() ?? this.context?.titleId ?? null);
