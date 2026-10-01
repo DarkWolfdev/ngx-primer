@@ -17,9 +17,11 @@ export type { PrButtonSize, PrButtonVariant } from './button-base';
 export {
   PR_FORM_FIELD,
   PR_FORM_FIELD_CONTEXT,
+  PR_FORM_FIELD_GROUP,
   PrFormFieldState,
   type PrFormField,
   type PrFormFieldContext,
+  type PrFormFieldGroup,
   type PrFormFieldInputs,
   type PrFormFieldKind,
   type PrFormValidationStatus,
@@ -28,3 +30,17 @@ export { PrInputValidationStyles } from './input-validation';
 
 // Checkbox and Radio: the box both share (checkbox-shared.css).
 export { PrCheckboxSharedStyles } from './checkbox-shared';
+
+// CheckboxGroup and RadioGroup: the group and parts both share (checkbox-or-radio-group.ts).
+export {
+  PR_CHECKBOX_OR_RADIO_GROUP,
+  PR_CHECKBOX_OR_RADIO_GROUP_CAPTION,
+  PR_CHECKBOX_OR_RADIO_GROUP_LABEL,
+  PR_CHECKBOX_OR_RADIO_GROUP_VALIDATION,
+  PrCheckboxOrRadioGroupBase,
+  PrCheckboxOrRadioGroupCaptionBase,
+  PrCheckboxOrRadioGroupLabelBase,
+  PrCheckboxOrRadioGroupStyles,
+  PrCheckboxOrRadioGroupValidationBase,
+  type PrCheckboxOrRadioGroupParts,
+} from './checkbox-or-radio-group';

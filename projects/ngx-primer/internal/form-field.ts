@@ -20,6 +20,8 @@ import type { Subscription } from 'rxjs';
 // - The Form Control provides PR_FORM_FIELD_CONTEXT. The field injects it (optional: a field
 //   works without a Form Control) and binds the id, `aria-describedby`, and the validation
 //   state on its own host element.
+// - A CheckboxGroup or RadioGroup provides PR_FORM_FIELD_GROUP. Its fields inject it (optional)
+//   and are disabled with the group; a checkbox is marked invalid with the group.
 //
 // `PrFormFieldState` implements the field's side once, for every form directive.
 
@@ -41,7 +43,10 @@ export interface PrFormField {
   readonly id: Signal<string | null>;
   /** From the `required` attribute or binding, a required validator, or Signal Forms' `required()`. */
   readonly required: Signal<boolean>;
-  /** From the `disabled` attribute or binding, a disabled form control, or Signal Forms' `disabled()`. */
+  /**
+   * From the `disabled` attribute or binding, a disabled form control, Signal Forms' `disabled()`,
+   * or a disabled CheckboxGroup or RadioGroup around the field.
+   */
   readonly disabled: Signal<boolean>;
 }
 
@@ -62,6 +67,17 @@ export interface PrFormFieldContext {
 export const PR_FORM_FIELD_CONTEXT = new InjectionToken<PrFormFieldContext>(
   'PR_FORM_FIELD_CONTEXT',
 );
+
+/** What a field gets from the CheckboxGroup or RadioGroup around it. Provided by the group. */
+export interface PrFormFieldGroup {
+  /** The group is disabled, so each of its fields is too. */
+  readonly disabled: Signal<boolean>;
+  /** The variant of the group's Validation Message while one is shown. */
+  readonly validationStatus: Signal<PrFormValidationStatus | undefined>;
+}
+
+/** The CheckboxGroup or RadioGroup around a field, if any. */
+export const PR_FORM_FIELD_GROUP = new InjectionToken<PrFormFieldGroup>('PR_FORM_FIELD_GROUP');
 
 /** The inputs a form directive declares and hands to `PrFormFieldState`. */
 export interface PrFormFieldInputs {
@@ -118,6 +134,8 @@ export interface PrFormFieldInputs {
 export class PrFormFieldState implements PrFormField {
   /** The Form Control around the field, if any. */
   readonly context = inject(PR_FORM_FIELD_CONTEXT, { optional: true });
+  /** The CheckboxGroup or RadioGroup around the field, if any. */
+  readonly group = inject(PR_FORM_FIELD_GROUP, { optional: true });
 
   private readonly ngControl = inject(NgControl, { self: true, optional: true });
   private readonly ownDescribedBy = inject(new HostAttributeToken('aria-describedby'), {
@@ -139,7 +157,10 @@ export class PrFormFieldState implements PrFormField {
   readonly required: Signal<boolean>;
   readonly disabled: Signal<boolean>;
 
-  /** The directive's own validation status, else the Form Control's. Bind it as `data-validation`. */
+  /**
+   * The directive's own validation status, else the Form Control's, else the CheckboxGroup's or
+   * RadioGroup's. Bind it as `data-validation`.
+   */
   readonly validationStatus: Signal<PrFormValidationStatus | undefined>;
   /** `aria-describedby`: the Form Control's Validation Message and Caption, then the app's own ids. */
   readonly describedBy: Signal<string | null>;
@@ -158,12 +179,14 @@ export class PrFormFieldState implements PrFormField {
   ) {
     inject(DestroyRef).onDestroy(() => this.subscription?.unsubscribe());
 
-    const context = this.context;
+    const { context, group } = this;
     this.id = computed(() => inputs.id() ?? context?.id() ?? null);
     this.required = computed(() => inputs.required() || this.controlRequired());
-    this.disabled = computed(() => inputs.disabled() || this.controlDisabled());
+    this.disabled = computed(
+      () => inputs.disabled() || this.controlDisabled() || (group?.disabled() ?? false),
+    );
     this.validationStatus = computed(
-      () => inputs.validationStatus?.() ?? context?.validationStatus(),
+      () => inputs.validationStatus?.() ?? context?.validationStatus() ?? group?.validationStatus(),
     );
     this.describedBy = computed(
       () => [context?.describedBy(), this.ownDescribedBy].filter(Boolean).join(' ') || null,

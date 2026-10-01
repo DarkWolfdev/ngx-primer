@@ -35,6 +35,8 @@ describe('providePrimerI18n', () => {
     expect(PR_I18N_DEFAULTS).toEqual({
       banner: { dismissLabel: 'Dismiss banner' },
       button: { loadingAnnouncement: 'Loading' },
+      checkboxGroup: { requiredSrText: ', required' },
+      radioGroup: { requiredSrText: ', required' },
       spinner: { srText: 'Loading' },
     });
   });
