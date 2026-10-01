@@ -1,0 +1,36 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Checkbox/shared.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Checkbox/shared.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The box shared by Checkbox and Radio. Both Directives carry this class next to their own.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed. The module has no root class:
+ *   `.Input` -> `.pr-Checkbox-Input` (the module lives in Primer React's Checkbox folder, and
+ *   Radio uses it from there too).
+ */
+.pr-Checkbox-Input {
+  position: relative;
+  display: grid;
+  width: var(--base-size-16);
+  height: var(--base-size-16);
+  margin: 0;
+
+  /* 2px to center align with label (20px line-height) */
+  margin-top: var(--base-size-2);
+  cursor: pointer;
+  background-color: var(--bgColor-default);
+  border-color: var(--control-borderColor-emphasis);
+  border-style: solid;
+  border-width: var(--borderWidth-thin);
+  appearance: none;
+  place-content: center;
+
+  &:disabled {
+    background-color: var(--control-bgColor-disabled);
+    border-color: var(--control-borderColor-disabled);
+  }
+}
