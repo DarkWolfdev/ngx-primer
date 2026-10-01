@@ -109,12 +109,12 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       <code>ngx-primer/styles/all.css</code> contains the Base Styles and the <code>light</code> and
       <code>dark</code> Themes. Add more Themes as separate files:
     </p>
-    <pre class="code"><code>{{ stylesCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ stylesCode }}</code></pre>
     <p>
       To ship only what you use, combine <code>ngx-primer/styles/base.css</code> with single Themes
       instead of <code>all.css</code>:
     </p>
-    <pre class="code"><code>{{ pickStylesCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ pickStylesCode }}</code></pre>
     <p>
       A Theme's colors apply only when its file is loaded. Every Theme of
       <code>&#64;primer/primitives</code> ships as its own file:
@@ -158,7 +158,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       <code>data-light-theme</code>, and <code>data-dark-theme</code>, which the Theme stylesheets
       read.
     </p>
-    <pre class="code"><code>{{ providerCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ providerCode }}</code></pre>
 
     <h2>Switch at runtime</h2>
     <p>
@@ -169,7 +169,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       system setting changes while the app runs. <code>PR_LIGHT_THEMES</code> and
       <code>PR_DARK_THEMES</code> list every Theme name, e.g. for a Theme picker.
     </p>
-    <pre class="code"><code>{{ serviceCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ serviceCode }}</code></pre>
 
     <h2>Save the choice</h2>
     <p>
@@ -177,7 +177,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       or your backend. This example restores the Color Mode from local storage in the browser and
       saves every change:
     </p>
-    <pre class="code"><code>{{ saveCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ saveCode }}</code></pre>
     <p>
       These docs work the same way: the Theme picker at the top saves your choice in local storage.
     </p>

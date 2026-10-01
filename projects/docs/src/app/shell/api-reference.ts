@@ -11,7 +11,7 @@ import { Prose } from './prose';
   selector: 'app-api-reference',
   imports: [Prose],
   template: `
-    <pre class="code"><code>{{ importStatement() }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ importStatement() }}</code></pre>
 
     @for (directive of api().directives; track directive.name) {
       @let id = 'api-' + directive.name;
@@ -183,7 +183,7 @@ import { Prose } from './prose';
             <code>{{ type.name }}</code>
           </h4>
           <app-prose [paragraphs]="type.description" />
-          <pre class="code"><code>{{ type.definition }}</code></pre>
+          <pre class="code" tabindex="0"><code>{{ type.definition }}</code></pre>
         }
       </section>
     }
@@ -196,7 +196,7 @@ import { Prose } from './prose';
             <code>{{ item.name }}</code>
           </h4>
           <app-prose [paragraphs]="item.description" />
-          <pre class="code"><code>{{ item.signature }}</code></pre>
+          <pre class="code" tabindex="0"><code>{{ item.signature }}</code></pre>
         }
       </section>
     }

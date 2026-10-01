@@ -230,9 +230,9 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       Add <code>providePrimerI18n</code> to the application config. Strings you leave out keep their
       English default.
     </p>
-    <pre class="code"><code>{{ providerCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ providerCode }}</code></pre>
     <p>With Angular's built-in i18n, mark the strings with <code>$localize</code>:</p>
-    <pre class="code"><code>{{ localizeCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ localizeCode }}</code></pre>
 
     <h2>Switch the language at runtime</h2>
     <p>
@@ -240,9 +240,9 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       returns either the strings or a function that computes them from signals. The Components
       update when those signals change.
     </p>
-    <pre class="code"><code>{{ runtimeCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ runtimeCode }}</code></pre>
     <p>A signal of the strings works too. Give it the type <code>PrI18nOverrides</code>:</p>
-    <pre class="code"><code>{{ signalCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ signalCode }}</code></pre>
 
     <h2>Translate one part of the app</h2>
     <p>
@@ -250,7 +250,7 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       route. It applies below that point and overrides the strings of the outer one, string by
       string.
     </p>
-    <pre class="code"><code>{{ sectionCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ sectionCode }}</code></pre>
     <p>This example has its own <code>providePrimerI18n</code> that follows the select:</p>
     <app-localization-demo />
 
@@ -259,7 +259,7 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       Every Component with a built-in string has an input of the same name. Set it to describe what
       this instance is about; leave it unset to use the app's string.
     </p>
-    <pre class="code"><code>{{ instanceCode }}</code></pre>
+    <pre class="code" tabindex="0"><code>{{ instanceCode }}</code></pre>
   `,
   styles: `
     .code {

@@ -67,7 +67,7 @@ const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
           <section class="example" [attr.aria-labelledby]="'example-' + example.id">
             <h3 [id]="'example-' + example.id">{{ example.title }}</h3>
             <app-example-frame class="preview" [slug]="docs.slug" [example]="example" />
-            <pre class="code"><code>{{ example.code }}</code></pre>
+            <pre class="code" tabindex="0"><code>{{ example.code }}</code></pre>
             <a class="open" [routerLink]="['/examples', docs.slug, example.id]"
               >Open {{ example.title }} example on its own</a
             >
