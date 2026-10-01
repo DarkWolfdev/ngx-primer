@@ -88,6 +88,7 @@ Before a Component moves to `stable`, it gets a manual screen reader pass with N
 
 - **Unit and component tests:** Vitest with `@testing-library/angular`. Query by role and label, the way a user would.
 - **Test-first for behavior:** keyboard interaction, ARIA, and form integration. CSS is covered by visual tests instead.
+- **Compile checks:** an API that must reject a template at build time (an IconButton without `icon` or `aria-label`) is proven with a fixture in `scripts/compile-checks/fixtures/<entry-point>.ts`. Put the template that must not compile below a marker, `<!-- @expect-error NG8008 Required input 'icon' -->` (the error code, then optionally part of the message), next to the usages that must compile. `npm run test:compile-checks` compiles the fixtures with the workspace's settings and fails on every error without a marker and on every marker without an error. The fixtures are not part of `npm run typecheck`.
 - **End-to-end:** Playwright against the docs examples:
   - axe checks
   - visual regression in light, dark, and high contrast

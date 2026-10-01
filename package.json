@@ -29,10 +29,12 @@
     "test:reference": "node --test \"scripts/reference/**/*.test.mjs\"",
     "test:octicons": "node --test \"scripts/octicons/**/*.test.mjs\"",
     "test:octicons-bundle": "node scripts/octicons/bundle-check.mjs",
+    "pretest:compile-checks": "npm run octicons",
+    "test:compile-checks": "node --test \"scripts/compile-checks/**/*.test.mjs\"",
     "reference": "npm run build:docs && node scripts/reference/compare.mjs",
     "reference:storybook": "node scripts/reference/storybook.mjs",
     "pretypecheck": "npm run generate",
-    "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit && tsc -p e2e/tsconfig.json && tsc -p scripts/port-drift/tsconfig.json && tsc -p scripts/docs/tsconfig.json && tsc -p scripts/reference/tsconfig.json && tsc -p scripts/octicons/tsconfig.json",
+    "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit && tsc -p e2e/tsconfig.json && tsc -p scripts/port-drift/tsconfig.json && tsc -p scripts/docs/tsconfig.json && tsc -p scripts/reference/tsconfig.json && tsc -p scripts/octicons/tsconfig.json && tsc -p scripts/compile-checks/tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "npm run octicons"
