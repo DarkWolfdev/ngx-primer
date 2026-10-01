@@ -1,0 +1,29 @@
+{
+  "name": "ngx-primer",
+  "version": "0.0.0",
+  "description": "Angular components for GitHub's Primer design system. Not affiliated with GitHub.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DarkWolfdev/ngx-primer.git"
+  },
+  "keywords": [
+    "angular",
+    "primer",
+    "design-system",
+    "components"
+  ],
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  },
+  "dependencies": {
+    "tslib": "^2.3.0"
+  },
+  "exports": {
+    "./styles/*": "./styles/*"
+  },
+  "sideEffects": [
+    "*.css"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "name": "ngx-primer-workspace",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve docs",
+    "build": "npm run build:lib && npm run build:docs",
+    "build:lib": "ng build ngx-primer && node scripts/build-styles.mjs",
+    "build:docs": "ng build docs",
+    "test": "ng test ngx-primer --watch=false",
+    "test:watch": "ng test ngx-primer",
+    "lint": "npm run lint:ts && npm run lint:css && npm run format:check",
+    "lint:ts": "ng lint",
+    "lint:css": "stylelint \"projects/**/*.css\"",
+    "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "private": true,
+  "packageManager": "npm@11.17.0",
+  "dependencies": {
+    "@angular/common": "^22.2.0",
+    "@angular/compiler": "^22.2.0",
+    "@angular/core": "^22.2.0",
+    "@angular/forms": "^22.2.0",
+    "@angular/platform-browser": "^22.2.0",
+    "@angular/router": "^22.2.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.2.1",
+    "@angular/cli": "^22.2.1",
+    "@angular/compiler-cli": "^22.2.0",
+    "@eslint/js": "^10.0.1",
+    "@primer/primitives": "^11.10.0",
+    "@primer/stylelint-config": "^13.6.0",
+    "@testing-library/angular": "^19.5.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/user-event": "^14.6.7",
+    "angular-eslint": "22.5.0",
+    "eslint": "^10.9.1",
+    "eslint-config-prettier": "^10.1.8",
+    "jsdom": "^30.0.0",
+    "ng-packagr": "^22.2.0",
+    "prettier": "^3.8.1",
+    "stylelint": "^16.26.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "8.69.0",
+    "vitest": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
