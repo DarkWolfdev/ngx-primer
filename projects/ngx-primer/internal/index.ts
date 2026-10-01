@@ -7,3 +7,16 @@
 
 export { PrStyleLoader, loadStyles } from './style-loader';
 export { PrTextInputWrapperStyles } from './text-input-wrapper';
+
+// The Form Control <-> field contract (form-field.ts) and the Validation Message styles.
+export {
+  PR_FORM_FIELD,
+  PR_FORM_FIELD_CONTEXT,
+  PrFormFieldState,
+  type PrFormField,
+  type PrFormFieldContext,
+  type PrFormFieldInputs,
+  type PrFormFieldKind,
+  type PrFormValidationStatus,
+} from './form-field';
+export { PrInputValidationStyles } from './input-validation';
