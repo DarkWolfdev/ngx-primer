@@ -87,11 +87,17 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 
 The target is **WCAG 2.2 AA**. A Component is done when:
 
-- axe reports zero findings in every Theme
+- axe reports zero findings in every Theme (Seam 2 checks every docs example in all 14 Themes; see the exceptions below)
 - it is fully keyboard-operable
 - its behavior follows the accessibility section of its primer.style page
 
 Before a Component moves to `stable`, it gets a manual screen reader pass with NVDA.
+
+An axe finding that comes from Primer's own Primitives, not from our CSS, is recorded as a narrow exception in `AXE_EXCEPTIONS` (`e2e/docs-examples.ts`): one rule, one Theme, and the Primitives it concerns; every other finding of that rule in that Theme still fails. Each exception shows as an annotation in the Playwright report. Current exceptions:
+
+| Rule             | Theme         | Primitives (foreground)                                                                                                            | Why                                                                                                                                         |
+| ---------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color-contrast` | `dark_dimmed` | `--fgColor-accent`, `--fgColor-danger`, `--fgColor-done`, `--fgColor-severe`, `--fgColor-sponsors`, `--button-danger-fgColor-rest` | They reach only 3.5–4.3:1 on `dark_dimmed`'s backgrounds (e.g. `#478be6` on `#212830`: 4.32:1). The same CSS passes in the other 13 Themes. |
 
 ## Testing and quality
 
@@ -99,7 +105,7 @@ Before a Component moves to `stable`, it gets a manual screen reader pass with N
 - **Test-first for behavior:** keyboard interaction, ARIA, and form integration. CSS is covered by visual tests instead.
 - **Compile checks:** an API that must reject a template at build time (an IconButton without `icon` or `aria-label`) is proven with a fixture in `scripts/compile-checks/fixtures/<entry-point>.ts`. Put the template that must not compile below a marker, `<!-- @expect-error NG8008 Required input 'icon' -->` (the error code, then optionally part of the message), next to the usages that must compile. `npm run test:compile-checks` compiles the fixtures with the workspace's settings and fails on every error without a marker and on every marker without an error. The fixtures are not part of `npm run typecheck`.
 - **End-to-end (Seam 2):** Playwright against the prerendered docs app:
-  - axe checks
+  - axe checks in every Theme
   - visual regression in light, dark, and high contrast
 - **Script tests (Seam 3):** `node:test` for the repo's Node scripts (`npm run test:port-drift`, `test:docs-registry`, `test:reference`, `test:octicons`, `test:compile-checks`).
 - **Visual comparison with Primer React:** a semi-automated side-by-side screenshot check. It informs reviews and does not fail the build. See [Reference Comparison](#reference-comparison).
@@ -164,7 +170,7 @@ The script's own tests run offline against a fixture library: `npm run test:docs
 
 ### Docs examples and Seam 2
 
-An example is one standalone component that shows one aspect of a Component. Every example is prerendered on its own page, `examples/<entry-point>/<example-id>/`, without docs chrome. `?theme=<Theme>` renders it in any Theme. Seam 2 opens every example in `light`, `dark`, and `light_high_contrast`. It fails on any axe finding (WCAG 2.2 AA) or on a screenshot that differs from the committed one.
+An example is one standalone component that shows one aspect of a Component. Every example is prerendered on its own page, `examples/<entry-point>/<example-id>/`, without docs chrome. `?theme=<Theme>` renders it in any Theme. Seam 2 opens every example in all 14 Themes and fails on any axe finding (WCAG 2.2 AA) that is not a documented exception (see [Accessibility](#accessibility)). In `light`, `dark`, and `light_high_contrast` it also compares a screenshot and fails when it differs from the committed one. Component-specific specs (`e2e/<entry-point>.e2e.ts`) and the Component pages use these three Themes.
 
 To add an example:
 
