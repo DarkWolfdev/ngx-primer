@@ -15,6 +15,13 @@ export interface DocsExample {
   readonly component: Type<unknown>;
   /** Source shown next to the example, usually the example's template. */
   readonly code: string;
+  /**
+   * Reference Story: id of the story in Primer React's Storybook that shows the same as this
+   * example, e.g. `components-button-features--primary` (the key in Storybook's `index.json`).
+   * The Reference Comparison renders it next to the example. Leave it out if no story matches;
+   * the comparison report then lists the example as missing a Reference Story.
+   */
+  readonly referenceStory?: string;
 }
 
 /** Everything the docs know about one Component. One file per Component: `component-docs/<slug>/<slug>.docs.ts`. */
