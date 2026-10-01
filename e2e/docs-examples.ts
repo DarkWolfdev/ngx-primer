@@ -104,7 +104,9 @@ export async function openExample(page: Page, example: DocsExampleRef, theme: Th
   // Relative to `baseURL`; the trailing slash avoids GitHub Pages' redirect.
   await page.goto(`examples/${example.component}/${example.id}/?theme=${theme.name}`);
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-docs-ready', '');
+  // More than the default 5 s: with every example in 14 Themes, a fully parallel run on a busy
+  // machine occasionally needs longer to load the page, its lazy docs chunk, and hydrate.
+  await expect(html).toHaveAttribute('data-docs-ready', '', { timeout: 15_000 });
   await expect(html).toHaveAttribute('data-color-mode', theme.colorScheme);
   await expect(html).toHaveAttribute(`data-${theme.colorScheme}-theme`, theme.name);
   await page.evaluate(() => document.fonts.ready);
