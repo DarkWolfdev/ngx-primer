@@ -12,10 +12,10 @@ Everything in the repo is written in English: code, comments, commit messages, d
 ## What we build and what we depend on
 
 - We build the **styling** and the **component API** natively in Angular.
-- We depend on Primer's framework-agnostic packages, each pinned to a major version:
-  - `@primer/primitives`: tokens and Themes
-  - `@primer/octicons`: icon data
-  - `@primer/behaviors`: interaction logic
+- We build on Primer's framework-agnostic packages, each pinned to a major version:
+  - `@primer/primitives`: tokens and Themes. A devDependency of the workspace, not a dependency of the package: `scripts/build-styles.mjs` inlines its CSS into the package's stylesheets (`ngx-primer/styles/…`), so apps never install it, and a new Primitives release reaches apps with an ngx-primer release.
+  - `@primer/octicons`: icon data. A devDependency too: the build generates typed constants from it (see [Octicons](#octicons)).
+  - `@primer/behaviors`: interaction logic. Not used yet; the overlays will need it at runtime, as a dependency of the package.
 - The **Reference Implementation** is Primer React. Where it conflicts with the guidelines on primer.style, the guidelines win. → [ADR 0001](docs/adr/0001-primer-react-as-reference-port-styles.md)
 - Primer's patterns appear only as documentation examples.
 
