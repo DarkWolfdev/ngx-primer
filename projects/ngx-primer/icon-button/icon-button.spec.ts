@@ -159,6 +159,22 @@ describe('PrIconButton', () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 
+  it('marks an inactive IconButton aria-disabled and keeps it focusable and clickable', async () => {
+    const onClick = vi.fn();
+    await render(
+      `<button prIconButton inactive [icon]="SearchIcon" aria-label="Search" (click)="onClick()"></button>`,
+      { imports: [PrIconButton], componentProperties: { ...icons, onClick } },
+    );
+    const button = screen.getByRole('button', { name: 'Search' });
+    const user = userEvent.setup();
+
+    expect(button).toHaveAttribute('aria-disabled', 'true');
+    await user.tab();
+    expect(button).toHaveFocus();
+    await user.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the link role, href, and name on a link', async () => {
     await render(`<a prIconButton href="/search" [icon]="SearchIcon" aria-label="Search"></a>`, {
       imports: [PrIconButton],

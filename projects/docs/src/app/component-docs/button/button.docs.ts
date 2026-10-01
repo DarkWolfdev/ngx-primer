@@ -620,9 +620,9 @@ export const docs: ComponentDocs = {
     'On `<a href>`, `prButton` keeps the link: use it for navigation and a `<button>` for actions. It looks the same as on a button.',
     'Leading Visual, Trailing Visual, and Trailing Action are decorative and hidden from screen readers, so the label must carry the meaning. A Trailing Action that opens something needs `aria-haspopup` and `aria-expanded` on the Button. A Button with only a Counter and a Leading Visual needs an `aria-label`.',
     'The Counter is read in parentheses after the label (“Watch (3)”). If the count changes while the user is on the page, announce the change yourself if it matters.',
-    '`inactive` only changes the look: the Button stays focusable and clickable. Say why it is unavailable, e.g. with `aria-describedby` or by explaining on click.',
+    '`inactive` makes the Button look unavailable and sets `aria-disabled="true"`, as primer.style asks (Primer React sets no ARIA for it): screen readers say it is unavailable, but it stays focusable and clickable. Say why it is unavailable, e.g. with `aria-describedby` or by explaining on click.',
     'While `loading`, the Button keeps focus and its name, gets `aria-disabled="true"`, and ignores clicks (also form submission and link navigation). It is described by the loading announcement, and when `loading` turns on, the announcement is read in a polite live region that exists from the first render. The announcement defaults to “Loading”; set `loadingAnnouncement` (or `button.loadingAnnouncement` with `providePrimerI18n`) to say what is happening, e.g. “Saving profile”. When loading fails, move focus to the error message.',
-    'Write `id`, `aria-describedby`, `aria-labelledby`, and `aria-disabled` as static attributes on a Button that uses `loading`: it extends them while loading.',
+    'Write `id`, `aria-describedby`, `aria-labelledby`, and `aria-disabled` as static attributes on a Button that uses `loading` or `inactive`: it extends them while loading or inactive.',
     "See Primer's [Button accessibility guidance](https://primer.style/product/components/button/accessibility/).",
   ],
 };

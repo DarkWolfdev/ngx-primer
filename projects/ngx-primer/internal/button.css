@@ -14,6 +14,9 @@
  *   it out without children. Added `& :where(.pr-Button-Label:empty) { display: none; }`, and
  *   `&:where([data-icon-only-counter])` (Counter + Leading Visual + no children) becomes
  *   `&:where([data-has-count]:has(> .pr-Button-ButtonContent > .pr-Button-LeadingVisual + .pr-Button-Label:empty))`.
+ * - An inactive Button also carries `aria-disabled="true"` (primer.style), but keeps its
+ *   inactive look: every `&[aria-disabled='true']:not([data-loading='true'])` becomes
+ *   `&[aria-disabled='true']:not([data-loading='true'], [data-inactive])` (same specificity).
  */
 /* Base styles */
 .pr-Button {
@@ -99,7 +102,7 @@
   }
 
   &:disabled,
-  &[aria-disabled='true']:not([data-loading='true']) {
+  &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
     cursor: not-allowed;
     box-shadow: none;
 
@@ -344,7 +347,7 @@
     }
 
     &:disabled,
-    &[aria-disabled='true']:not([data-loading='true']) {
+    &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
       color: var(--control-fgColor-disabled);
       background-color: var(--button-default-bgColor-disabled);
       border-color: var(--button-default-borderColor-disabled);
@@ -403,7 +406,7 @@
     }
 
     &:disabled,
-    &[aria-disabled='true']:not([data-loading='true']) {
+    &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
       color: var(--button-primary-fgColor-disabled);
       background-color: var(--button-primary-bgColor-disabled);
       border-color: var(--button-primary-borderColor-disabled);
@@ -498,7 +501,7 @@
     }
 
     &:disabled,
-    &[aria-disabled='true']:not([data-loading='true']) {
+    &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
       color: var(--button-danger-fgColor-disabled);
       background-color: var(--button-danger-bgColor-disabled);
       border-color: var(--button-default-borderColor-disabled);
@@ -571,7 +574,7 @@
     }
 
     &:disabled,
-    &[aria-disabled='true']:not([data-loading='true']) {
+    &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
       color: var(--button-invisible-fgColor-disabled);
       background-color: var(--button-invisible-bgColor-disabled);
       border-color: var(--button-invisible-borderColor-disabled);
@@ -630,7 +633,7 @@
     }
 
     &:disabled,
-    &[aria-disabled='true']:not([data-loading='true']) {
+    &[aria-disabled='true']:not([data-loading='true'], [data-inactive]) {
       color: var(--control-fgColor-disabled);
       background-color: transparent;
       border-color: transparent;

@@ -251,7 +251,7 @@ export const docs: ComponentDocs = {
     'A Variant only changes colors. Tell IconButtons apart by their Octicons, not by their Variant.',
     'Every Size meets the 24×24 CSS pixel minimum target size: small is 28, medium 32, and large 40 pixels square.',
     'Primer React shows the `aria-label` as a tooltip on hover and keyboard focus. ngx-primer adds that tooltip in milestone 2 as an addition: templates written today keep working without changes.',
-    'A disabled IconButton cannot be focused and does not say why it is unavailable. Prefer keeping it enabled and explaining the problem when it is used.',
+    'A disabled IconButton cannot be focused and does not say why it is unavailable. Prefer keeping it enabled and explaining the problem when it is used, or make it `inactive`: it then looks unavailable and has `aria-disabled="true"`, as primer.style asks, but stays focusable and clickable.',
     'While `loading`, the IconButton keeps focus and its `aria-label`, gets `aria-disabled="true"`, and ignores clicks. It is described by the loading announcement, which is also read in a polite live region when `loading` turns on. Set `loadingAnnouncement` (or `button.loadingAnnouncement` with `providePrimerI18n`) to say what is happening, e.g. “Downloading”.',
     'The notification dot is not announced: say what it means in the `aria-label`, e.g. “Notifications (new activity)”.',
     "See Primer's [IconButton accessibility guidance](https://primer.style/product/components/icon-button/accessibility/).",

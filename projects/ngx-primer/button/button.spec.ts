@@ -270,6 +270,22 @@ describe('PrButton', () => {
 
       expect(onClick).toHaveBeenCalledTimes(1);
     });
+
+    it('tells screen readers that an inactive Button is unavailable, and keeps it focusable', async () => {
+      const { rerender } = await render(`<button prButton [inactive]="inactive">Merge</button>`, {
+        imports: [PrButton],
+        componentProperties: { inactive: true },
+      });
+      const button = screen.getByRole('button', { name: 'Merge' });
+
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toBeDisabled();
+      await userEvent.setup().tab();
+      expect(button).toHaveFocus();
+
+      await rerender({ componentProperties: { inactive: false } });
+      expect(button).not.toHaveAttribute('aria-disabled');
+    });
   });
 
   describe('on a link', () => {

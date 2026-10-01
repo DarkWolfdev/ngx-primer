@@ -35,9 +35,12 @@ let nextId = 0;
  * `loadingAnnouncement`, the host's class and data attributes, Button's styles
  * (`button.css`, loaded once per application), and the loading state.
  *
+ * While inactive, the host gets `aria-disabled="true"` and keeps every interaction.
+ *
  * While loading, the host
  * - gets `aria-disabled="true"` instead of `disabled`, so it keeps focus (an `aria-disabled`
- *   attribute written in the template applies only while not loading, as in Primer React);
+ *   attribute written in the template applies only while neither loading nor inactive, as in
+ *   Primer React);
  * - swallows clicks: a capturing click listener on the host runs before every listener added
  *   in the template or by other directives, stops the event, and prevents its default action
  *   (form submission, link navigation);
@@ -86,7 +89,9 @@ export abstract class PrButtonBase {
 
   /**
    * Looks disabled, but stays focusable and keeps every interaction, e.g. to explain on click
-   * why the action is unavailable. Native `disabled` wins if both are set.
+   * why the action is unavailable. Screen readers hear that it is unavailable: the host gets
+   * `aria-disabled="true"`, as primer.style asks (Primer React sets no ARIA for it). Native
+   * `disabled` wins if both are set.
    */
   readonly inactive = input(false, { transform: booleanAttribute });
 
@@ -140,7 +145,7 @@ export abstract class PrButtonBase {
   });
 
   protected readonly ariaDisabled = computed(() =>
-    this.loading() ? 'true' : this.staticAriaDisabled,
+    this.loading() || this.inactive() ? 'true' : this.staticAriaDisabled,
   );
 
   protected readonly ariaDescribedBy = computed(() =>
