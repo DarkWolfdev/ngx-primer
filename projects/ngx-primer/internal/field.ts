@@ -180,14 +180,15 @@ export class PrFieldState implements PrField {
   readonly requiredInput = computed(() => this.inputs.required());
 
   /**
-   * The Directive's own validation status, else the Form Control's, else the CheckboxGroup's or
-   * RadioGroup's. Bind it as `data-validation`.
+   * The Directive's own validation status, else the Form Control's. Checkboxes and Radios also
+   * take the status of their CheckboxGroup or RadioGroup; a text Field inside a group does not:
+   * the group validates its choices, not every Field in it. Bind it as `data-validation`.
    */
   readonly validationStatus = computed<PrValidationStatus | undefined>(
     () =>
       this.inputs.validationStatus?.() ??
       this.context?.validationStatus() ??
-      this.group?.validationStatus(),
+      (this.kind === 'text' ? undefined : this.group?.validationStatus()),
   );
   /** `aria-describedby`: the Form Control's Validation Message and Caption, then the app's own ids. */
   readonly describedBy = computed(() => idList(this.context?.describedBy(), this.ownDescribedBy));

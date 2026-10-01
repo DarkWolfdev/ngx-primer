@@ -12,6 +12,7 @@ import {
 } from 'ngx-primer/checkbox-group';
 import { PrFormControl, PrFormControlLabel } from 'ngx-primer/form-control';
 import { providePrimerI18n } from 'ngx-primer/i18n';
+import { PrTextInput } from 'ngx-primer/text-input';
 
 const PARTS = [
   PrCheckboxGroup,
@@ -107,6 +108,27 @@ describe('PrCheckboxGroup', () => {
 
       await rerender({ componentProperties: { variant: null }, partialUpdate: true });
       expect(group).not.toHaveAccessibleDescription();
+    });
+
+    it('does not pass its error to a text Field inside it', async () => {
+      await render(
+        `<pr-checkbox-group>
+           <pr-checkbox-group-label>Choices</pr-checkbox-group-label>
+           ${choices}
+           <pr-form-control>
+             <!-- eslint-disable-next-line @angular-eslint/template/label-has-associated-control -->
+             <label prFormControlLabel>Other</label>
+             <input prTextInput />
+           </pr-form-control>
+           <pr-checkbox-group-validation variant="error">Choose at least one</pr-checkbox-group-validation>
+         </pr-checkbox-group>`,
+        { imports: [...PARTS, PrTextInput] },
+      );
+
+      expect(checkbox('Choice one')).toHaveAttribute('aria-invalid', 'true');
+      const other = screen.getByRole('textbox', { name: 'Other' });
+      expect(other).not.toHaveAttribute('aria-invalid');
+      expect(other).not.toHaveAttribute('data-validation');
     });
 
     it('can be labelled by another element with aria-labelledby', async () => {
