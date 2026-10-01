@@ -1,0 +1,15 @@
+{
+  "component": "Textarea",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/textarea/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "Textarea/TextArea.module.css", "port": "textarea.css" },
+    {
+      "source": "internal/components/TextInputWrapper.module.css",
+      "port": "../internal/text-input-wrapper.css"
+    }
+  ],
+  "metadata": ["textarea"]
+}

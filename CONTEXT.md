@@ -57,7 +57,7 @@ The Component that binds an input together with its label, Caption, and Validati
 _Avoid_: form field, field wrapper
 
 **Field**:
-The form element inside a Form Control: a native `<input>`, `<textarea>`, or `<select>` carrying one of our form Directives (`prTextInput`, …). The Form Control labels and describes it, and reads its required and disabled state.
+The form element inside a Form Control: a native `<input>`, `<textarea>`, or `<select>` carrying one of our form Directives (`prTextInput`, …) or the Select Component (`prSelect`). The Form Control labels and describes it, and reads its required and disabled state.
 _Avoid_: control (Angular's form model), input (only one kind of Field)
 
 **Caption**:
