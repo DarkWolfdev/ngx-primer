@@ -1,17 +1,26 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { componentDocs } from '../examples/component-docs';
+import { ThemeSwitcher } from './theme-switcher';
 
 /** Layout of every docs page except the bare example pages. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeSwitcher],
   template: `
     <header class="header">
       <a class="home" routerLink="/">ngx-primer</a>
+      <app-theme-switcher />
     </header>
     <div class="layout">
-      <nav class="nav" aria-label="Components">
+      <nav class="nav" aria-label="Docs">
+        <h2 class="nav-heading">Guides</h2>
+        <ul>
+          <li>
+            <a routerLink="/theming" routerLinkActive ariaCurrentWhenActive="page">Theming</a>
+          </li>
+        </ul>
+        <h2 class="nav-heading">Components</h2>
         <ul>
           @for (docs of components; track docs.slug) {
             <li>
@@ -32,6 +41,11 @@ import { componentDocs } from '../examples/component-docs';
   `,
   styles: `
     .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--stack-gap-condensed) var(--stack-gap-spacious);
+      align-items: center;
+      justify-content: space-between;
       padding: var(--stack-padding-condensed) var(--stack-padding-normal);
       border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
     }
@@ -46,6 +60,15 @@ import { componentDocs } from '../examples/component-docs';
     }
     .nav {
       padding: var(--stack-padding-normal);
+    }
+    .nav-heading {
+      padding-inline: var(--base-size-8);
+      margin: var(--base-size-16) 0 var(--base-size-4);
+      font-size: var(--text-body-size-small);
+      color: var(--fgColor-muted);
+    }
+    .nav-heading:first-child {
+      margin-block-start: 0;
     }
     .nav ul {
       padding: 0;

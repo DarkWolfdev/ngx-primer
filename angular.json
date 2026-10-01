@@ -63,7 +63,66 @@
             ],
             "styles": [
               "projects/ngx-primer/styles/all.css",
-              "projects/ngx-primer/styles/themes/light-high-contrast.css",
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-colorblind.css",
+                "bundleName": "theme-dark-colorblind",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-colorblind-high-contrast.css",
+                "bundleName": "theme-dark-colorblind-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-dimmed.css",
+                "bundleName": "theme-dark-dimmed",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-dimmed-high-contrast.css",
+                "bundleName": "theme-dark-dimmed-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-high-contrast.css",
+                "bundleName": "theme-dark-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-tritanopia.css",
+                "bundleName": "theme-dark-tritanopia",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/dark-tritanopia-high-contrast.css",
+                "bundleName": "theme-dark-tritanopia-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/light-colorblind.css",
+                "bundleName": "theme-light-colorblind",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/light-colorblind-high-contrast.css",
+                "bundleName": "theme-light-colorblind-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/light-high-contrast.css",
+                "bundleName": "theme-light-high-contrast",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/light-tritanopia.css",
+                "bundleName": "theme-light-tritanopia",
+                "inject": false
+              },
+              {
+                "input": "projects/ngx-primer/styles/themes/light-tritanopia-high-contrast.css",
+                "bundleName": "theme-light-tritanopia-high-contrast",
+                "inject": false
+              },
               "projects/docs/src/styles.css"
             ]
           },

@@ -1,6 +1,7 @@
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { findComponentDocs, findExample } from './examples/component-docs';
 import { ExamplePage } from './examples/example-page';
+import { ThemingPage } from './guides/theming';
 import { ComponentPage } from './shell/component-page';
 import { Home } from './shell/home';
 import { NotFound } from './shell/not-found';
@@ -26,6 +27,7 @@ export const routes: Routes = [
     component: Shell,
     children: [
       { path: '', component: Home, title: SITE },
+      { path: 'theming', component: ThemingPage, title: `Theming – ${SITE}` },
       {
         path: 'components/:component',
         component: ComponentPage,

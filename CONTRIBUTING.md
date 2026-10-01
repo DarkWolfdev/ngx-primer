@@ -101,11 +101,11 @@ The docs app is statically prerendered and hosted on GitHub Pages. It uses only 
 - accessibility notes
 - a link to the Component's counterpart in the Reference Implementation
 
-The docs also offer a switcher for every Theme.
+The docs also offer a switcher for every Theme. Only `light` and `dark` are in the docs' initial stylesheet; every other Theme is a separate, non-injected style bundle (`theme-<file name>.css`, see `styles` in `angular.json`) that the docs load before switching to it.
 
 ### Docs examples and Seam 2
 
-An example is one standalone component that shows one aspect of a Component. Every example is prerendered on its own page, `examples/<entry-point>/<example-id>/`, without docs chrome. `?theme=<Theme>` renders it in a Theme. Seam 2 opens every example in `light`, `dark`, and `light_high_contrast`. It fails on any axe finding (WCAG 2.2 AA) or on a screenshot that differs from the committed one.
+An example is one standalone component that shows one aspect of a Component. Every example is prerendered on its own page, `examples/<entry-point>/<example-id>/`, without docs chrome. `?theme=<Theme>` renders it in any Theme. Seam 2 opens every example in `light`, `dark`, and `light_high_contrast`. It fails on any axe finding (WCAG 2.2 AA) or on a screenshot that differs from the committed one.
 
 To add an example:
 

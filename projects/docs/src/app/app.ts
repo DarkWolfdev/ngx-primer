@@ -7,7 +7,7 @@ import {
   inject,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { applyThemeFromUrl } from './docs-theme';
+import { DocsTheme } from './docs-theme';
 
 @Component({
   selector: 'app-root',
@@ -19,13 +19,15 @@ export class App {
   constructor() {
     const document = inject(DOCUMENT);
     const appRef = inject(ApplicationRef);
-    // Browser only: applies `?theme=` and then marks the page as ready. Seam 2 waits for
-    // `data-docs-ready` on <html>; it is never part of the prerendered HTML.
+    const docsTheme = inject(DocsTheme);
+    // Browser only: applies `?theme=` or the saved Theme choice, waits for its stylesheets, and
+    // then marks the page as ready. Seam 2 waits for `data-docs-ready` on <html>; it is never
+    // part of the prerendered HTML.
     afterNextRender(() => {
-      applyThemeFromUrl(document);
-      void appRef.whenStable().then(() => {
-        document.documentElement.setAttribute('data-docs-ready', '');
-      });
+      void docsTheme
+        .restore()
+        .then(() => appRef.whenStable())
+        .then(() => document.documentElement.setAttribute('data-docs-ready', ''));
     });
   }
 }
