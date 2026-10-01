@@ -1,0 +1,283 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Banner/Banner.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Banner/Banner.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Banner` -> `.pr-Banner`, every other class
+ *   `.X` -> `.pr-Banner-X`.
+ * - `@custom-media --viewportRange-narrow` is replaced by its value from
+ *   @primer/primitives/dist/css/functional/size/viewport.css.
+ * - The actions are projected once. Primer React renders them twice, in two
+ *   `.BannerActionsContainer`s: `[data-primary-action='leading']` (primary, then secondary) and
+ *   `[data-primary-action='trailing']` (secondary, then primary), and hides one of them per
+ *   layout. Angular can project content only once, so there is a single
+ *   `.pr-Banner-BannerActionsContainer` with the primary action first in the DOM. Every rule that
+ *   showed the leading container now sets `flex-direction: row` on the single container, every
+ *   rule that showed the trailing one sets `flex-direction: row-reverse` with
+ *   `justify-content: flex-end` (secondary, then primary, packed at the start as before), so
+ *   both orders appear in exactly the same places (container queries, narrow viewport, stacked,
+ *   inline, dismissible). `reading-flow: flex-visual` makes keyboard focus and screen readers
+ *   follow the visual order where the browser supports it, as Primer React's DOM order does.
+ *   The trailing container's `min-height` is reset where the dismissible rule shows the leading
+ *   order instead.
+ * - The upstream `2rem` fallback of `min-height` is exempt from our size-unit rule.
+ */
+.pr-Banner {
+  display: grid;
+  padding: var(--base-size-8);
+  /* stylelint-disable-next-line primer/colors */
+  background-color: var(--banner-bgColor);
+  /* stylelint-disable-next-line primer/colors */
+  border: var(--borderWidth-thin) solid var(--banner-borderColor);
+  border-radius: var(--borderRadius-medium);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+
+  &[data-actions-layout='default'] {
+    @supports (container-type: inline-size) {
+      container: banner / inline-size;
+    }
+  }
+
+  &[data-actions-layout='stacked'] {
+    & .pr-Banner-BannerContainer {
+      flex-direction: column;
+    }
+
+    /* Primer React: trailing container hidden, leading container shown. */
+    & .pr-Banner-BannerActions :where(.pr-Banner-BannerActionsContainer) {
+      flex-direction: row;
+      justify-content: normal;
+    }
+  }
+
+  &[data-actions-layout='inline'] {
+    & .pr-Banner-BannerContainer {
+      flex-wrap: nowrap;
+    }
+
+    & .pr-Banner-BannerActions {
+      flex: 0 0 auto;
+    }
+
+    /* Primer React: trailing container shown, leading container hidden. */
+    & .pr-Banner-BannerActions :where(.pr-Banner-BannerActionsContainer) {
+      flex-direction: row-reverse;
+      justify-content: flex-end;
+    }
+
+    @media screen and (max-width: calc(48rem - 0.02px)) {
+      & .pr-Banner-BannerContainer {
+        flex-direction: column;
+      }
+
+      /* Primer React: trailing container hidden, leading container shown. */
+      & .pr-Banner-BannerActions :where(.pr-Banner-BannerActionsContainer) {
+        flex-direction: row;
+        justify-content: normal;
+      }
+    }
+  }
+
+  &[data-layout='compact'] {
+    padding: var(--base-size-4);
+  }
+
+  &[data-flush] {
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+
+  &[data-variant='critical'] {
+    --banner-bgColor: var(--bgColor-danger-muted);
+    --banner-borderColor: var(--borderColor-danger-muted);
+    --banner-icon-fgColor: var(--fgColor-danger);
+  }
+
+  &[data-variant='info'] {
+    --banner-bgColor: var(--bgColor-accent-muted);
+    --banner-borderColor: var(--borderColor-accent-muted);
+    --banner-icon-fgColor: var(--fgColor-accent);
+  }
+
+  &[data-variant='success'] {
+    --banner-bgColor: var(--bgColor-success-muted);
+    --banner-borderColor: var(--borderColor-success-muted);
+    --banner-icon-fgColor: var(--fgColor-success);
+  }
+
+  &[data-variant='upsell'] {
+    --banner-bgColor: var(--bgColor-upsell-muted);
+    --banner-borderColor: var(--borderColor-upsell-muted);
+    --banner-icon-fgColor: var(--fgColor-upsell);
+  }
+
+  &[data-variant='warning'] {
+    --banner-bgColor: var(--bgColor-attention-muted);
+    --banner-borderColor: var(--borderColor-attention-muted);
+    --banner-icon-fgColor: var(--fgColor-attention);
+  }
+}
+
+/* BannerContainer -------------------------------------------------------- */
+
+.pr-Banner-BannerContainer {
+  font-size: var(--text-body-size-medium);
+  align-items: start;
+  line-height: var(--text-body-lineHeight-medium);
+  row-gap: var(--base-size-4);
+  column-gap: var(--base-size-4);
+}
+
+.pr-Banner :where(.pr-Banner-BannerContainer) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.pr-Banner[data-dismissible]:not([data-title-hidden], [data-actions-layout='inline']) .pr-Banner-BannerContainer {
+  display: grid;
+  grid-template-columns: auto;
+  grid-template-rows: auto;
+}
+
+/* BannerContent ---------------------------------------------------------- */
+
+.pr-Banner-BannerContent {
+  display: grid;
+  row-gap: var(--base-size-4);
+  grid-column-start: 1;
+  margin-block: var(--base-size-8);
+}
+
+.pr-Banner[data-title-hidden]:not([data-has-actions]) .pr-Banner-BannerContent {
+  margin-block: var(--base-size-6);
+}
+
+@media screen and (min-width: 544px) {
+  .pr-Banner-BannerContent {
+    flex: 1 1 0%;
+  }
+}
+
+.pr-Banner-BannerTitle {
+  margin: 0;
+  font-size: inherit;
+  font-weight: var(--base-text-weight-semibold);
+}
+
+/* BannerIcon ------------------------------------------------------------- */
+
+.pr-Banner-BannerIcon {
+  display: grid;
+  place-items: center;
+  padding: var(--base-size-8);
+}
+
+.pr-Banner-BannerIcon svg {
+  /* 20px is the line box height of the trailing action buttons */
+  height: var(--base-size-20);
+  /* stylelint-disable-next-line primer/colors */
+  color: var(--banner-icon-fgColor);
+  /* stylelint-disable-next-line primer/colors */
+  fill: var(--banner-icon-fgColor);
+}
+
+/* stylelint-disable-next-line selector-max-specificity */
+.pr-Banner[data-title-hidden]:not([data-has-actions]) .pr-Banner-BannerIcon svg {
+  height: var(--base-size-16);
+}
+
+/* BannerDismiss ---------------------------------------------------------- */
+
+.pr-Banner-BannerDismiss {
+  display: grid;
+  place-items: center;
+  padding: var(--base-size-8);
+  margin-inline-start: var(--base-size-4);
+}
+
+:where(.pr-Banner)[data-has-actions] .pr-Banner-BannerDismiss {
+  margin-block: var(--base-size-2);
+}
+
+.pr-Banner-BannerDismiss svg {
+  /* stylelint-disable-next-line primer/colors */
+  color: var(--banner-icon-fgColor);
+}
+
+/* BannerActions ---------------------------------------------------------- */
+
+.pr-Banner-BannerActionsContainer {
+  display: flex;
+  column-gap: var(--base-size-12);
+  align-items: center;
+  margin-block: var(--base-size-2);
+  /* Progressive enhancement: without support, focus follows the DOM order (primary first). */
+  /* stylelint-disable-next-line plugin/browser-compat */
+  reading-flow: flex-visual;
+}
+
+/* Primer React: trailing container hidden, leading container shown. */
+.pr-Banner-BannerActions :where(.pr-Banner-BannerActionsContainer) {
+  flex-direction: row;
+}
+
+.pr-Banner[data-dismissible]:not([data-title-hidden], [data-actions-layout='inline']) .pr-Banner-BannerActions {
+  margin-block-end: var(--base-size-6);
+}
+
+/* Primer React: trailing container hidden, leading container shown. */
+.pr-Banner[data-dismissible]:not([data-title-hidden], [data-actions-layout='inline'])
+  .pr-Banner-BannerActionsContainer {
+  min-height: auto;
+  flex-direction: row;
+  justify-content: normal;
+}
+
+/* Layout ------------------------------------------------------------------- */
+
+@container banner (max-width: 500px) {
+  .pr-Banner-BannerContainer {
+    display: grid;
+  }
+
+  :where(.pr-Banner)[data-has-actions] .pr-Banner-BannerContainer {
+    grid-template-rows: auto auto;
+  }
+
+  .pr-Banner-BannerActions {
+    margin-block-end: var(--base-size-6);
+  }
+
+  /* Primer React: trailing container hidden, leading container shown. */
+  .pr-Banner-BannerActions .pr-Banner-BannerActionsContainer {
+    flex-direction: row;
+    justify-content: normal;
+  }
+}
+
+@container banner (min-width: 500px) {
+  .pr-Banner-BannerContainer {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+
+  :where(.pr-Banner):not([data-dismissible])
+    :where(.pr-Banner-BannerActionsContainer)
+    :where([data-variant='link']:only-child) {
+    padding-inline: 0 var(--base-size-12);
+  }
+
+  /* Primer React: trailing container shown, leading container hidden. */
+  .pr-Banner-BannerActions .pr-Banner-BannerActionsContainer {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+    min-height: var(--base-size-32, 2rem);
+  }
+}
