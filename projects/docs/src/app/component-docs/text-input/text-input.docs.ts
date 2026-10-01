@@ -397,6 +397,7 @@ export const docs: ComponentDocs = {
     '`size` sets the Size, as in Primer React. It takes the place of the native `size` attribute; set the width with CSS or `block` instead.',
     'In a `<pr-text-input>` Frame, the Leading Visual and Trailing Visual are decorative: screen readers skip them. Put anything people need to know, such as a unit or a format, in the label or a Caption.',
     'The Trailing Action is an IconButton with an `aria-label` that names what it does, e.g. "Clear search". It follows the input in the tab order and works with Enter and Space. Give it `type="button"`, so that it does not submit a form around it. A click anywhere in the Frame, also on the Trailing Action, moves focus to the input, as in Primer React: after clearing the field, people can type right away.',
+    "The TextInput writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add your own description ids with `aria-describedby`, as a static attribute or bound as `[aria-describedby]`; they come after the ids of the Form Control's Validation Message and Caption. A static `aria-invalid` or `aria-required` is read once, when the TextInput is created: for a state that changes, use `validationStatus`, `required`, or the form binding. Never bind `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the TextInput overwrites them.",
     "See Primer's [TextInput accessibility guidance](https://primer.style/product/components/text-input/accessibility/).",
   ],
 };

@@ -242,6 +242,7 @@ export const docs: ComponentDocs = {
     "A Checkbox that has to be checked, such as accepting terms, shows the required marker in its Form Control for the `required` attribute, `Validators.requiredTrue`, or Signal Forms' `required()`. A single Checkbox shows no Validation Message, as in Primer React: explain the problem in text next to it, or group the Checkboxes in a [CheckboxGroup](/components/checkbox-group), which has one.",
     'The box is 16 by 16 pixels. Stack Checkboxes with at least 8px between their Form Controls, as in the "Select all" example, so that each keeps the 24 by 24 pixel target WCAG 2.2 asks for (2.5.8).',
     'A disabled Checkbox cannot be focused, so people using a keyboard or screen reader may not find it or learn why it is unavailable. Prefer keeping it enabled and explaining what is wrong.',
+    "The Checkbox writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add your own description ids with `aria-describedby`, as a static attribute or bound as `[aria-describedby]`; they come after the ids of the Form Control's Validation Message and Caption. A static `aria-invalid` or `aria-required` is read once, when the Checkbox is created: for a state that changes, use `validationStatus`, `required`, or the form binding. Never bind `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the Checkbox overwrites them.",
     "See Primer's [Checkbox accessibility guidance](https://primer.style/product/components/checkbox/accessibility/).",
   ],
 };

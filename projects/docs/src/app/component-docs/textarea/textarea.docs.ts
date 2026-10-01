@@ -275,6 +275,7 @@ export const docs: ComponentDocs = {
     'As in Primer React, the Textarea always has `aria-invalid`: `true` while its validation status is `error` (also from an error Validation Message in its Form Control), `false` otherwise. Explain the error in text, e.g. in the Validation Message: the red border alone does not.',
     'Leave the Textarea resizable where you can: people who enlarge text or write longer answers need the room. `resize="none"` takes that away.',
     'A disabled textarea cannot be focused, so people using a keyboard or screen reader may not find it or learn why it is unavailable. Prefer keeping it enabled and explaining what is wrong.',
+    "The Textarea writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add your own description ids with `aria-describedby`, as a static attribute or bound as `[aria-describedby]`; they come after the ids of the Form Control's Validation Message and Caption. A static `aria-invalid` or `aria-required` is read once, when the Textarea is created: for a state that changes, use `validationStatus`, `required`, or the form binding. Never bind `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the Textarea overwrites them.",
     "See Primer's [Textarea accessibility guidance](https://primer.style/product/components/textarea/accessibility/).",
   ],
 };

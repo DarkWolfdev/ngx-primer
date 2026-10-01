@@ -33,6 +33,13 @@ export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME
  * state of the Validation Message from the Form Control, and tells the Form Control whether it is
  * required or disabled.
  *
+ * The TextInput writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add
+ * your own description ids with `aria-describedby` (static, or bound as `[aria-describedby]`). A
+ * static `aria-invalid` or `aria-required` is read once, when the TextInput is created: for a state
+ * that changes, use `validationStatus` and `required` or the form binding. Never bind
+ * `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the TextInput
+ * overwrites them.
+ *
  * For a Leading Visual, Trailing Visual, or Trailing Action, put the input in a `<pr-text-input>`
  * Frame. The Frame then shows the TextInput's size, `block`, `contrast`, `monospace`,
  * validation, and disabled state; set them on the input as usual.
@@ -46,7 +53,7 @@ export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME
 @Directive({
   selector: 'input[prTextInput]',
   providers: [providePrField()],
-  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  // Binds the id, `aria-describedby`, `aria-required`, `required`, and `disabled`.
   hostDirectives: [PrFieldHost],
   host: {
     // Without a Frame, the input is its own wrapper: it carries the classes and data attributes
@@ -71,6 +78,14 @@ export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME
 export class PrTextInput {
   /** The input's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
+
+  /**
+   * Ids of further elements that describe the TextInput, e.g. a hint elsewhere on the page. They
+   * come after the Form Control's Validation Message and Caption. Write it as a static attribute or
+   * bind it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the TextInput writes
+   * that attribute itself.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute. A Form Control around the TextInput shows the required

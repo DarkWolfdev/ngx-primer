@@ -31,6 +31,13 @@ import { PrCheckboxStyles } from './checkbox-styles';
  * label), its id, and `aria-describedby` for the Caption. Its styles are added to the document
  * once, on the server as well as in the browser.
  *
+ * The Checkbox writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add
+ * your own description ids with `aria-describedby` (static, or bound as `[aria-describedby]`). A
+ * static `aria-invalid` or `aria-required` is read once, when the Checkbox is created: for a state
+ * that changes, use `validationStatus` and `required` or the form binding. Never bind
+ * `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the Checkbox
+ * overwrites them.
+ *
  * @example
  * <pr-form-control>
  *   <input type="checkbox" prCheckbox [formControl]="subscribe" />
@@ -40,7 +47,7 @@ import { PrCheckboxStyles } from './checkbox-styles';
 @Directive({
   selector: 'input[type=checkbox][prCheckbox]',
   providers: [providePrField()],
-  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  // Binds the id, `aria-describedby`, `aria-required`, `required`, and `disabled`.
   hostDirectives: [PrFieldHost],
   host: {
     // `.pr-Checkbox-Input` is the box shared with Radio (`ngx-primer/internal`).
@@ -58,6 +65,14 @@ import { PrCheckboxStyles } from './checkbox-styles';
 export class PrCheckbox {
   /** The input's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
+
+  /**
+   * Ids of further elements that describe the Checkbox, e.g. a hint elsewhere on the page. They
+   * come after the Form Control's Validation Message and Caption. Write it as a static attribute or
+   * bind it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Checkbox writes
+   * that attribute itself.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute: the Checkbox must be checked. A Form Control around it shows

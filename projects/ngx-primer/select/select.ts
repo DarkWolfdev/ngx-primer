@@ -47,6 +47,13 @@ export type PrSelectSize = 'small' | 'medium' | 'large';
  * state of the Validation Message from the Form Control, and tells the Form Control whether it is
  * required or disabled.
  *
+ * The Select writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add your
+ * own description ids with `aria-describedby` (static, or bound as `[aria-describedby]`). A static
+ * `aria-invalid` or `aria-required` is read once, when the Select is created: for a state that
+ * changes, use `validationStatus` and `required` or the form binding. Never bind
+ * `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the Select
+ * overwrites them.
+ *
  * @slot default - The `<option>` and `<optgroup>` elements.
  *
  * @example
@@ -80,7 +87,7 @@ export type PrSelectSize = 'small' | 'medium' | 'large';
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [providePrField()],
-  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  // Binds the id, `aria-describedby`, `aria-required`, `required`, and `disabled`.
   hostDirectives: [PrFieldHost],
   host: {
     // The select is its own wrapper: it carries the classes and data attributes of Primer
@@ -104,6 +111,14 @@ export type PrSelectSize = 'small' | 'medium' | 'large';
 export class PrSelect {
   /** The select's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
+
+  /**
+   * Ids of further elements that describe the Select, e.g. a hint elsewhere on the page. They come
+   * after the Form Control's Validation Message and Caption. Write it as a static attribute or bind
+   * it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Select writes that
+   * attribute itself.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute. A Form Control around the Select shows the required marker

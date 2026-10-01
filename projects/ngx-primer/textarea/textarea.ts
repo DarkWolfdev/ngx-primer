@@ -29,6 +29,13 @@ export type PrTextareaResize = 'none' | 'both' | 'horizontal' | 'vertical';
  * state of the Validation Message from the Form Control, and tells the Form Control whether it is
  * required or disabled.
  *
+ * The Textarea writes `id`, `aria-describedby`, `aria-invalid`, and `aria-required` itself. Add
+ * your own description ids with `aria-describedby` (static, or bound as `[aria-describedby]`). A
+ * static `aria-invalid` or `aria-required` is read once, when the Textarea is created: for a state
+ * that changes, use `validationStatus` and `required` or the form binding. Never bind
+ * `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]`: the Textarea
+ * overwrites them.
+ *
  * @example
  * <pr-form-control>
  *   <label prFormControlLabel>Description</label>
@@ -38,7 +45,7 @@ export type PrTextareaResize = 'none' | 'both' | 'horizontal' | 'vertical';
 @Directive({
   selector: 'textarea[prTextarea]',
   providers: [providePrField()],
-  // The id, `aria-describedby`, `aria-required`, `required`, and `disabled` (`ngx-primer/internal`).
+  // Binds the id, `aria-describedby`, `aria-required`, `required`, and `disabled`.
   hostDirectives: [PrFieldHost],
   host: {
     // The textarea is its own wrapper: it carries the class and data attributes of Primer React's
@@ -62,6 +69,14 @@ export type PrTextareaResize = 'none' | 'both' | 'horizontal' | 'vertical';
 export class PrTextarea {
   /** The textarea's id. Inside a Form Control, it defaults to one the Form Control generates. */
   readonly id = input<string>();
+
+  /**
+   * Ids of further elements that describe the Textarea, e.g. a hint elsewhere on the page. They
+   * come after the Form Control's Validation Message and Caption. Write it as a static attribute or
+   * bind it with `[aria-describedby]`, never with `[attr.aria-describedby]`: the Textarea writes
+   * that attribute itself.
+   */
+  readonly ariaDescribedBy = input<string | undefined>(undefined, { alias: 'aria-describedby' });
 
   /**
    * The native `required` attribute. A Form Control around the Textarea shows the required

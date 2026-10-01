@@ -98,6 +98,12 @@ export interface PrFieldInputs {
   readonly disabled: Signal<boolean>;
   /** The Directive's own `validationStatus` input, if it has one. It wins over the Form Control's. */
   readonly validationStatus?: Signal<PrValidationStatus | undefined>;
+  /**
+   * `input<string | undefined>(undefined, { alias: 'aria-describedby' })` named `ariaDescribedBy`:
+   * the app's own ids, static or bound with `[aria-describedby]`. Without it, the static
+   * attribute is read once.
+   */
+  readonly ariaDescribedBy?: Signal<string | undefined>;
 }
 
 /**
@@ -191,15 +197,23 @@ export class PrFieldState implements PrField {
       (this.kind === 'text' ? undefined : this.group?.validationStatus()),
   );
   /** `aria-describedby`: the Form Control's Validation Message and Caption, then the app's own ids. */
-  readonly describedBy = computed(() => idList(this.context?.describedBy(), this.ownDescribedBy));
-  /** `aria-invalid`: `true` on error, otherwise the app's own attribute, if any. */
+  readonly describedBy = computed(() =>
+    idList(
+      this.context?.describedBy(),
+      this.inputs.ariaDescribedBy ? this.inputs.ariaDescribedBy() : this.ownDescribedBy,
+    ),
+  );
+  /**
+   * `aria-invalid`: `true` on error, otherwise the app's own static attribute, if any (read once:
+   * bind `validationStatus` instead of `[attr.aria-invalid]`).
+   */
   readonly ariaInvalid = computed(() =>
     this.validationStatus() === 'error' ? 'true' : this.ownAriaInvalid,
   );
   /**
    * `aria-required`: `true` while the Field is required (a required validator does not set the
-   * native attribute), otherwise the app's own attribute. Never on a radio, where ARIA does not
-   * allow it.
+   * native attribute), otherwise the app's own static attribute (read once: bind `required`
+   * instead of `[attr.aria-required]`). Never on a radio, where ARIA does not allow it.
    */
   readonly ariaRequired = computed(() =>
     this.kind !== 'radio' && this.required() ? 'true' : this.ownAriaRequired,

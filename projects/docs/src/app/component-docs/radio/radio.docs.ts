@@ -225,6 +225,7 @@ export const docs: ComponentDocs = {
     'The group needs a label of its own, too: put the Radios in a [RadioGroup](/components/radio-group), which also holds the selected value, or use a `<fieldset>` with a `<legend>`, or `role="radiogroup"` with `aria-labelledby` as in the examples above. A single Radio cannot be required, only its group, so the Form Control never shows a required marker for it.',
     'The circle is 16 by 16 pixels. Stack Radios with at least 8px between their Form Controls, as in the examples above, so that each keeps the 24 by 24 pixel target WCAG 2.2 asks for (2.5.8).',
     'Unlike Primer React, `prRadio` sets no `aria-checked`: the native checked state is exposed already and stays correct when people select a Radio.',
+    "The Radio writes `id`, `aria-describedby`, and `aria-required` itself. Add your own description ids with `aria-describedby`, as a static attribute or bound as `[aria-describedby]`; they come after the id of the Form Control's Caption. A static `aria-required` is read once, when the Radio is created. Never bind `[attr.aria-describedby]` or `[attr.aria-required]`: the Radio overwrites them.",
     "See Primer's [Radio accessibility guidance](https://primer.style/product/components/radio/accessibility/).",
   ],
 };

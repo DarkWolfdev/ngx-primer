@@ -16,7 +16,10 @@ import {
   PrFormControlLeadingVisual,
   PrFormControlValidation,
 } from 'ngx-primer/form-control';
+import { PrRadio } from 'ngx-primer/radio';
+import { PrSelect } from 'ngx-primer/select';
 import { PrTextInput } from 'ngx-primer/text-input';
+import { PrTextarea } from 'ngx-primer/textarea';
 
 const PARTS = [
   PrFormControl,
@@ -153,6 +156,40 @@ describe('PrFormControl', () => {
       expect(screen.getByRole('textbox', { name: 'Name' })).toHaveAccessibleDescription(
         'Your full name Shown on your profile',
       );
+    });
+
+    it.each([
+      ['TextInput', 'textbox', `<input prTextInput [aria-describedby]="hint" />`],
+      ['Textarea', 'textbox', `<textarea prTextarea [aria-describedby]="hint"></textarea>`],
+      [
+        'Select',
+        'combobox',
+        `<select prSelect [aria-describedby]="hint"><option>One</option></select>`,
+      ],
+      ['Checkbox', 'checkbox', `<input type="checkbox" prCheckbox [aria-describedby]="hint" />`],
+      ['Radio', 'radio', `<input type="radio" prRadio [aria-describedby]="hint" />`],
+    ])('follows a bound aria-describedby on a %s', async (_name, role, field) => {
+      const { rerender } = await render(
+        `<pr-form-control>
+           <label prFormControlLabel>Name</label>
+           ${field}
+           <pr-form-control-caption>Caption</pr-form-control-caption>
+         </pr-form-control>
+         <p id="hint-a">Hint A</p>
+         <p id="hint-b">Hint B</p>`,
+        {
+          imports: [...PARTS, PrTextarea, PrSelect, PrCheckbox, PrRadio],
+          componentProperties: { hint: 'hint-a' as string | undefined },
+        },
+      );
+      const element = screen.getByRole(role, { name: 'Name' });
+      expect(element).toHaveAccessibleDescription('Caption Hint A');
+
+      await rerender({ componentProperties: { hint: 'hint-b' }, partialUpdate: true });
+      expect(element).toHaveAccessibleDescription('Caption Hint B');
+
+      await rerender({ componentProperties: { hint: undefined }, partialUpdate: true });
+      expect(element).toHaveAccessibleDescription('Caption');
     });
 
     it('has no aria-describedby without Caption and Validation Message', async () => {

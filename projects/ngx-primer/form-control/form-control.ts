@@ -43,6 +43,10 @@ let nextId = 0;
  *   ids the app sets itself.
  * - a Validation Message with `variant="error"` marks the field invalid (`aria-invalid="true"`).
  *
+ * The field writes these attributes itself. Add your own description ids on the field with
+ * `aria-describedby` (static, or bound as `[aria-describedby]`); never bind
+ * `[attr.aria-describedby]`, `[attr.aria-invalid]`, or `[attr.aria-required]` on it.
+ *
  * Unlike Primer React's `FormControl`, it has no `required` and `disabled` inputs: it reads both
  * from the field, so the form model stays the single source of truth. The label shows the
  * required marker while the field has the `required` attribute, a required validator (Reactive
