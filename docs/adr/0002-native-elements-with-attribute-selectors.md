@@ -28,3 +28,11 @@ The decision above holds for form elements, but the mechanics differ. `<input>` 
 Status: accepted (milestone 1, with the complete Button).
 
 Styles that several Components share are not attached with `styleUrl` to one of them: that would duplicate them in every Component that reuses them and in the document. They live in `ngx-primer/internal` with a loader Component each and are added through the same style loader as the form Directives' styles. Button's ported `ButtonBase.module.css` (`button.css`), which IconButton reuses as in Primer React, and `VisuallyHidden.module.css`, which Spinner, CounterLabel, and Button use for screen-reader-only text, are ported once there. The behavior Button and IconButton share (inputs, data attributes, the loading state) is an internal base class next to them.
+
+## Addendum: Select is a Component
+
+Status: accepted (milestone 1, with Select).
+
+`<select prSelect>` is a Component with an attribute selector, not a Directive. Primer React's `placeholder` renders an extra first `<option>`, and only a template can add it in a way that server rendering and hydration agree on (an element a Directive inserts with `Renderer2` would shift the app's own options during hydration). The template is that optional option followed by `<ng-content />` for the app's options and groups. Everything else follows the form Directives above: the styles come through the style loader (the shared text field styles first, then the Select's own, so its rules win), no `ControlValueAccessor` and no value model (Angular's own select accessors and Signal Forms' native binding still apply), and the Form Control contract through `PR_FORM_FIELD`.
+
+The arrow, an `<svg>` next to the select in Primer React, is drawn in the select's background with `currentColor` gradients, since a Component cannot add an element next to its host and a `<select>` renders no pseudo-elements.

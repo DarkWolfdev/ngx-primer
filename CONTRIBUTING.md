@@ -54,7 +54,7 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 ## API conventions
 
 - **Primer's vocabulary, Angular idioms.** Use Primer's Component names, Variants, Sizes, and input names (`variant`, `size`, `leadingVisual`, …).
-- **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. On form elements (`<input>`, `<textarea>`, `<select>`) they are Directives, not Components. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
+- **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. On form elements (`<input>`, `<textarea>`, `<select>`) they are Directives, not Components, except Select, whose placeholder option needs a template. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
 - **Prefixes:** selectors use `pr` (`pr-form-control`, `prButton`), classes use `Pr` (`PrFormControl`, `PrButton`).
 - **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`. See [Octicons](#octicons).
 - **Forms:**
