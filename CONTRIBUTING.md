@@ -39,6 +39,7 @@ Requires Node.js 22.12 or later. Run `npm ci` once, then:
 | `npm run lint`      | ESLint, Stylelint, and Prettier (check only). `npm run format` fixes formatting.                              |
 | `npm run typecheck` | Type-checks library, tests, and docs app (including templates), the Seam 2 specs, and the Port Drift scripts. |
 | `npm run build:lib` | Builds the package into `dist/ngx-primer`, including the self-contained stylesheets.                          |
+| `npm run octicons`  | Generates the Octicon constants from `@primer/octicons` (runs on its own, see [Octicons](#octicons)).         |
 | `npm run build`     | Builds the library and the docs app.                                                                          |
 
 Layout of the library (`projects/ngx-primer`):
@@ -54,7 +55,7 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 - **Primer's vocabulary, Angular idioms.** Use Primer's Component names, Variants, Sizes, and input names (`variant`, `size`, `leadingVisual`, …).
 - **Native elements with attribute selectors**, e.g. `<button prButton>`, `<input prTextInput>`. Use element selectors (`<pr-banner>`) only where no native counterpart exists. → [ADR 0002](docs/adr/0002-native-elements-with-attribute-selectors.md)
 - **Prefixes:** selectors use `pr` (`pr-form-control`, `prButton`), classes use `Pr` (`PrFormControl`, `PrButton`).
-- **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`.
+- **Octicons:** pass the generated, tree-shakeable icon constants as objects, e.g. `[leadingVisual]="CheckIcon"`. Render them with `<pr-octicon>`. See [Octicons](#octicons).
 - **Forms:** form inputs support both `ControlValueAccessor` and Signal Forms (`FormValueControl` / `FormCheckboxControl`). `<pr-form-control>` wires the label, Caption, Validation Message, `required`, and `disabled` to its input (IDs, `aria-describedby`, `aria-invalid`).
 - **Built-in strings:** English defaults, overridable globally via `providePrimerI18n({...})` and per instance via an input.
 - **Overlays:** use `@primer/behaviors` with native `<dialog>` and `popover`. → [ADR 0003](docs/adr/0003-overlays-with-primer-behaviors-not-cdk.md)
@@ -134,13 +135,16 @@ Descriptions come from JSDoc, so document every public class, input, output, and
  */
 ```
 
+Exports tagged `@ignore` in their JSDoc are left out of the API table. Only the generated Octicon constants use it; the Octicon page lists them in its own overview.
+
 The script's own tests run offline against a fixture library: `npm run test:docs-registry`.
 
 ### Adding a Component page
 
 1. Make sure the Component's `port.json` has `status` and `reference` (its primer.style page, e.g. `https://primer.style/product/components/button/`).
 2. Create `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`; the folder name is the entry point name. Export `docs: ComponentDocs` with `examples` (see below) and `accessibility`: at least one paragraph, based on the accessibility section of the Component's primer.style page. Paragraphs support `` `code` ``, `[text](https://…)`, and `[text](/components/<entry-point>)`.
-3. Run `npm start` and open `components/<entry-point>/`. There is nothing else to register: the page, its route, its navigation entry, and its prerendered example pages appear on their own.
+3. Optional: a page that needs more than examples (the Octicon page's overview of all Octicons) adds `sections: [{ id, title, component }]`. Each is rendered as its own `h2` section after the examples. Load anything heavy inside the section's component with `@defer`, so it stays out of the docs' initial bundle.
+4. Run `npm start` and open `components/<entry-point>/`. There is nothing else to register: the page, its route, its navigation entry, and its prerendered example pages appear on their own.
 
 `projects/docs/src/app/component-docs/button/button.docs.ts` is the reference page.
 
@@ -189,6 +193,15 @@ Commands:
 Why a local Storybook build: the hosted Storybook on primer.style is built from Primer React's `main` branch, so it drifts away from the Port Baseline with every release, and a difference in the report could be Port Drift instead of a porting mistake. The local build matches the Port Baseline exactly. To compare against the hosted one anyway (no Docker, no build), pass `--storybook https://primer.style/react/storybook/`; the report then says it is not pinned. Examples of a Component whose Port Baseline differs from the built version are listed as skipped; run again with `--version <its Port Baseline>`.
 
 Primer's Storybook renders every story inside `data-a11y-link-underlines="true"`, so the comparison sets the same attribute on the docs page.
+
+## Octicons
+
+`ngx-primer/octicons` exports `PrOcticon` (`<pr-octicon>`) and one constant per Octicon, named as in `@primer/octicons-react` (`check` → `CheckIcon`, `x-circle-fill` → `XCircleFillIcon`). Each constant (`PrOcticonData`) holds the Octicon's name and, per natural height (12, 16, 24, …), its width and path data.
+
+- `scripts/octicons/generate.mjs` (`npm run octicons`) generates the constants from `@primer/octicons` into `projects/ngx-primer/octicons/icons.generated.ts`, and a copy with keywords for the docs overview into `projects/docs/src/app/component-docs/octicons/octicon-catalog.generated.ts`. Both are git-ignored. The script runs on `npm ci` and `npm install` (`prepare`) and before every build, test, typecheck, and `npm start`. It fails on data it does not understand (an element other than `<path>`, an unknown attribute), so a new `@primer/octicons` release cannot generate broken icons unnoticed.
+- `@primer/octicons` is a devDependency of the workspace, pinned to a major version. The published package contains the generated constants, so apps never install it. Updating Octicons means updating that devDependency.
+- The constants are plain object literals, so a bundler keeps only those an app imports. `npm run test:octicons-bundle` checks this against the built package (after `npm run build:lib`): an app importing two Octicons contains exactly those two. CI runs it after the library build.
+- Generator tests: `npm run test:octicons`.
 
 ## Releases and Port Drift
 

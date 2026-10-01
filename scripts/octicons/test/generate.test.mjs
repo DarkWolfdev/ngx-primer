@@ -152,17 +152,18 @@ describe('buildIconsModule', () => {
 });
 
 describe('buildCatalogModule', () => {
-  it('lists every constant with its name and keywords for the docs overview', () => {
-    const source = buildCatalogModule(readIcons(DATA), '19.38.0');
+  const source = buildCatalogModule(readIcons(DATA), '19.38.0');
 
-    assert.match(
-      source,
-      /import \{ LogoGithubIcon, XCircleFillIcon \} from 'ngx-primer\/octicons';/,
-    );
+  it('lists every Octicon with its constant name and keywords for the docs overview', () => {
     assert.match(source, /export const OCTICONS_VERSION = '19\.38\.0';/);
     assert.match(
       source,
-      /\{ icon: XCircleFillIcon, constant: "XCircleFillIcon", keywords: \["error","close"\] \}/,
+      /\{\n {4}constant: "XCircleFillIcon",\n {4}keywords: \["error","close"\],\n {4}icon: \{\n {6}name: "x-circle-fill",\n {6}heights: \{\n {8}12: \{ width: 12, paths: \[\{ d: "M1 1Z" \}\] \},/,
     );
+  });
+
+  it("carries its own copy of the data instead of importing the library's constants", () => {
+    assert.doesNotMatch(source, /^import \{/m);
+    assert.match(source, /^import type \{ PrOcticonData \} from 'ngx-primer\/octicons';$/m);
   });
 });

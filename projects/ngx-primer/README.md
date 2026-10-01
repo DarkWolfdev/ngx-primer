@@ -40,6 +40,21 @@ import { PrButton } from 'ngx-primer/button';
 <button prButton variant="primary" size="small">Save</button>
 ```
 
+### Octicons
+
+Every Octicon is a typed constant in `ngx-primer/octicons`, named as in `@primer/octicons-react` (`check` → `CheckIcon`). Render it with `<pr-octicon>`; only the Octicons you import end up in your bundle. You don't install `@primer/octicons` yourself.
+
+```ts
+import { AlertIcon, CheckIcon, PrOcticon } from 'ngx-primer/octicons';
+```
+
+```html
+<pr-octicon [icon]="CheckIcon" />
+<pr-octicon [icon]="AlertIcon" size="medium" aria-label="Warning" />
+```
+
+Without `aria-label` an Octicon is decorative and hidden from screen readers. It takes the text color.
+
 ## License
 
-MIT. Styles ported from Primer React keep GitHub's MIT notice, see `THIRD_PARTY_LICENSES`.
+MIT. Styles ported from Primer React and the Octicons' path data keep GitHub's MIT notices, see `THIRD_PARTY_LICENSES`.

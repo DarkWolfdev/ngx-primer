@@ -44,8 +44,14 @@ jobs:
       - name: Reference Comparison script tests
         run: npm run test:reference
 
+      - name: Octicon generator tests (Seam 3)
+        run: npm run test:octicons
+
       - name: Build library
         run: npm run build:lib
+
+      - name: Octicon bundle check (an app keeps only the Octicons it imports)
+        run: npm run test:octicons-bundle
 
       - name: Build docs
         run: npm run build:docs
