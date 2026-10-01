@@ -5,11 +5,16 @@ import { DocsExample } from './docs-model';
 /**
  * Renders one example inside a padded frame. The frame is what Seam 2 checks with axe and
  * screenshots, so focus rings and shadows that extend beyond the Component stay in view.
+ * The Reference Comparison reads the example's Reference Story from `data-reference-story`.
  */
 @Component({
   selector: 'app-example-frame',
   imports: [NgComponentOutlet],
-  template: `<div class="frame" [attr.data-example]="slug() + '/' + example().id">
+  template: `<div
+    class="frame"
+    [attr.data-example]="slug() + '/' + example().id"
+    [attr.data-reference-story]="example().referenceStory ?? null"
+  >
     <ng-container [ngComponentOutlet]="example().component" />
   </div>`,
   styles: `

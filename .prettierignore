@@ -7,3 +7,5 @@ package-lock.json
 .scratch/
 /test-results
 /playwright-report
+/.cache
+/reference-report

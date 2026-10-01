@@ -51,3 +51,7 @@ Thumbs.db
 
 # Agent build tickets (German, local only)
 .scratch/
+
+# Reference Comparison: cached Storybook builds and the report
+/.cache
+/reference-report

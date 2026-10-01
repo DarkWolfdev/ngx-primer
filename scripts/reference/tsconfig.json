@@ -1,0 +1,16 @@
+/* Type-checks the Reference Comparison scripts and their tests from their JSDoc (`npm run typecheck`). Node runs them as plain ESM. */
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": true,
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["./**/*.mjs"]
+}

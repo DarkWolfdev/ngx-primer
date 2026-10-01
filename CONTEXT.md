@@ -93,3 +93,11 @@ _Avoid_: upstream diff, backlog
 **Port Manifest**:
 The machine-readable record of every Component's Port Baseline, the CSS Modules it ports, and its entries in the Reference Implementation's Component metadata: one `port.json` per Component, next to its sources. It also holds the Component's Status, Primer status, and Reference Implementation link, and is the single source the docs read them from.
 _Avoid_: port config, mapping
+
+**Reference Story**:
+The story in the Reference Implementation's Storybook that shows the same as one of our docs examples, at the Port Baseline. Recorded per example as `referenceStory`.
+_Avoid_: counterpart, reference example
+
+**Reference Comparison**:
+The manual, semi-automated run that renders every docs example next to its Reference Story in the same Theme and viewport and reports how far the screenshots differ. It informs reviews and never fails a build.
+_Avoid_: visual diff, Primer screenshot check

@@ -1,0 +1,77 @@
+name: Reference Comparison
+
+# Renders every docs example next to its Reference Story in Primer React's Storybook, in the
+# same Theme and viewport, and uploads the HTML report as the artifact `reference-report`.
+# Manual and informative: start it from the Actions tab ("Run workflow"). It is not part of
+# CI and never fails a build; the differences it shows are for reviews.
+
+on:
+  workflow_dispatch:
+    inputs:
+      storybook:
+        description: >-
+          Storybook to compare against. Empty: built from the tag of the Port Baseline (exact).
+          Or a URL such as https://primer.style/react/storybook/ (built from main, not pinned).
+        required: false
+        default: ''
+      component:
+        description: Only compare this Component's examples (entry point name, e.g. button). Empty for all.
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Reference Comparison
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Port Baseline
+        id: baseline
+        run: echo "version=$(node --input-type=module -e "import { defaultBaseline } from './scripts/reference/storybook.mjs'; console.log(defaultBaseline('.'))")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Primer React's Storybook
+        if: ${{ inputs.storybook == '' }}
+        uses: actions/cache@v6
+        with:
+          path: .cache/reference-storybook/${{ steps.baseline.outputs.version }}
+          key: reference-storybook-${{ steps.baseline.outputs.version }}
+
+      - name: Build Primer React's Storybook at the Port Baseline
+        if: ${{ inputs.storybook == '' }}
+        run: npm run reference:storybook -- --version "${{ steps.baseline.outputs.version }}"
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build docs
+        run: npm run build:docs
+
+      - name: Compare
+        env:
+          STORYBOOK: ${{ inputs.storybook }}
+          COMPONENT: ${{ inputs.component }}
+        run: |
+          args=()
+          if [ -n "$STORYBOOK" ]; then args+=(--storybook "$STORYBOOK"); fi
+          if [ -n "$COMPONENT" ]; then args+=(--component "$COMPONENT"); fi
+          node scripts/reference/compare.mjs "${args[@]}"
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: reference-report
+          path: reference-report/
+          if-no-files-found: warn
+          retention-days: 14
