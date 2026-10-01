@@ -10,6 +10,7 @@
     "build:lib": "ng build ngx-primer && node scripts/build-styles.mjs",
     "prebuild:docs": "npm run generate",
     "build:docs": "ng build docs",
+    "postbuild:docs": "node scripts/docs/not-found-page.mjs",
     "generate": "npm run octicons && npm run docs:registry",
     "octicons": "node scripts/octicons/generate.mjs",
     "docs:registry": "node scripts/docs/registry.mjs",
@@ -33,6 +34,9 @@
     "test:compile-checks": "node --test \"scripts/compile-checks/**/*.test.mjs\"",
     "reference": "npm run build:docs && node scripts/reference/compare.mjs",
     "reference:storybook": "node scripts/reference/storybook.mjs",
+    "smoke": "node scripts/smoke/smoke.mjs",
+    "changeset": "changeset",
+    "version-packages": "changeset version && npm install --package-lock-only --ignore-scripts",
     "pretypecheck": "npm run generate",
     "typecheck": "ngc -p projects/ngx-primer/tsconfig.lib.json --noEmit && ngc -p projects/ngx-primer/tsconfig.spec.json --noEmit && ngc -p projects/docs/tsconfig.app.json --noEmit && tsc -p e2e/tsconfig.json && tsc -p scripts/port-drift/tsconfig.json && tsc -p scripts/docs/tsconfig.json && tsc -p scripts/reference/tsconfig.json && tsc -p scripts/octicons/tsconfig.json && tsc -p scripts/compile-checks/tsconfig.json",
     "format": "prettier --write .",
@@ -40,6 +44,9 @@
     "prepare": "npm run octicons"
   },
   "private": true,
+  "workspaces": [
+    "projects/ngx-primer"
+  ],
   "packageManager": "npm@11.17.0",
   "dependencies": {
     "@angular/common": "^22.2.0",
@@ -58,6 +65,7 @@
     "@angular/cli": "^22.2.1",
     "@angular/compiler-cli": "^22.2.0",
     "@axe-core/playwright": "^4.13.0",
+    "@changesets/cli": "^3.0.3",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.63.0",
     "@primer/octicons": "^19.38.0",

@@ -7,6 +7,10 @@
     "type": "git",
     "url": "git+https://github.com/DarkWolfdev/ngx-primer.git"
   },
+  "homepage": "https://darkwolfdev.github.io/ngx-primer/",
+  "bugs": {
+    "url": "https://github.com/DarkWolfdev/ngx-primer/issues"
+  },
   "keywords": [
     "angular",
     "primer",
@@ -26,5 +30,10 @@
   },
   "sideEffects": [
     "*.css"
-  ]
+  ],
+  "publishConfig": {
+    "directory": "../../dist/ngx-primer",
+    "access": "public",
+    "provenance": true
+  }
 }

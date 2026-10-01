@@ -7,7 +7,10 @@
 // self-contained and works with any bundler or a plain `<link>`. The Primitives'
 // content is copied byte for byte; nothing is rewritten.
 //
-// It also copies LICENSE and THIRD_PARTY_LICENSES into the package.
+// It also completes the package: it copies README.md (the repo's README is the package's
+// README too), LICENSE, and THIRD_PARTY_LICENSES into it, and removes
+// `publishConfig.directory` from its package.json. That field tells Changesets to publish
+// `dist/ngx-primer` instead of the sources; it means nothing inside the published package.
 //
 // Usage: node scripts/build-styles.mjs (runs after `ng build ngx-primer`)
 
@@ -85,8 +88,15 @@ for (const file of cssFiles(srcDir)) {
   writeFileSync(out, inline(file));
 }
 
-for (const name of ['LICENSE', 'THIRD_PARTY_LICENSES']) {
+for (const name of ['README.md', 'LICENSE', 'THIRD_PARTY_LICENSES']) {
   copyFileSync(join(root, name), join(distPackage, name));
+}
+
+const manifestPath = join(distPackage, 'package.json');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+if (manifest.publishConfig) {
+  delete manifest.publishConfig.directory;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 console.log(`Styles written to ${relative(root, distDir)}`);
