@@ -1,0 +1,138 @@
+# Releases through Changesets (see CONTRIBUTING.md, "Releasing").
+#
+# On every push to main, `select-mode` decides what to do:
+# - "version": changesets are waiting. The version job opens or updates the "Version Packages"
+#   pull request, which raises the version and writes the changelog.
+# - "publish": the version in projects/ngx-primer/package.json is not on npm yet (the Version
+#   Packages pull request was merged). The pack job builds the package and smoke-tests it; the
+#   publish job publishes `dist/ngx-primer` (publishConfig.directory) with provenance and
+#   creates the git tag and GitHub Release.
+# - "none": nothing to release.
+#
+# Publishing uses npm Trusted Publishing (OIDC, `id-token: write`): no npm token is stored in
+# the repo. The package's npm settings must trust this workflow (release.yml).
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  select-mode:
+    name: Select mode
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      mode: ${{ steps.select-mode.outputs.mode }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+
+      - uses: changesets/action/select-mode@v2
+        id: select-mode
+
+  version:
+    name: Version Packages pull request
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+
+      - uses: changesets/action/version@v2
+        with:
+          # `changeset version`, then the lockfile follows the new version.
+          script: npm run version-packages
+          commit-message: 'chore(release): version packages'
+          pr-title: 'chore(release): version packages'
+
+  pack:
+    name: Build, smoke-test, and pack
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - run: npm ci
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Smoke test (a new Angular app with SSR installs the packed package)
+        run: npm run smoke -- --skip-build
+
+      - uses: changesets/action/pack@v2
+        id: pack
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+
+  publish:
+    name: Publish to npm
+    needs: pack
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+
+      - run: npm ci
+
+      - uses: changesets/action/publish@v2
+        with:
+          pack-dir-artifact-id: ${{ needs.pack.outputs.pack-dir-artifact-id }}
+        env:
+          # Only for publishing with an npm token instead of Trusted Publishing (e.g. the very
+          # first publish, before the package exists on npm). Leave the secret unset otherwise;
+          # npm then authenticates through OIDC. Provenance is generated either way
+          # (publishConfig.provenance).
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

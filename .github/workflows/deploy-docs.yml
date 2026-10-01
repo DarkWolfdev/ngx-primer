@@ -1,0 +1,61 @@
+# Deploys the prerendered docs app to GitHub Pages on every push to main
+# (https://darkwolfdev.github.io/ngx-primer/). Needs Settings > Pages > Source: "GitHub Actions".
+name: Deploy docs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One deployment at a time; a newer push replaces a queued one, a running one finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build docs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # The production build (the default configuration) prerenders every page with the base
+      # href /ngx-primer/ and adds 404.html (postbuild:docs).
+      - name: Build docs
+        run: npm run build:docs
+
+      - name: Check the base href and 404.html
+        run: |
+          grep -q '<base href="/ngx-primer/">' dist/docs/browser/index.html
+          grep -q '<base href="/ngx-primer/">' dist/docs/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/docs/browser
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
