@@ -90,20 +90,18 @@ class RadioDisabledExample {}
 const reactiveFormsTemplate = `<div role="radiogroup" aria-labelledby="visibility-label"
   style="display: grid; gap: var(--base-size-8)">
   <span prText id="visibility-label" weight="semibold">Visibility</span>
-  @for (option of options; track option.value) {
-    <pr-form-control>
-      <input type="radio" prRadio name="visibility" [value]="option.value"
-        [formControl]="visibility" />
-      <label prFormControlLabel>{{ option.label }}</label>
-      <pr-form-control-caption>{{ option.caption }}</pr-form-control-caption>
-    </pr-form-control>
-  }
+  <pr-form-control>
+    <input type="radio" prRadio name="visibility" value="public" [formControl]="visibility" />
+    <label prFormControlLabel>Public</label>
+    <pr-form-control-caption>Anyone on the internet can see this repository</pr-form-control-caption>
+  </pr-form-control>
+  <pr-form-control>
+    <input type="radio" prRadio name="visibility" value="private" [formControl]="visibility" />
+    <label prFormControlLabel>Private</label>
+    <pr-form-control-caption>You choose who can see this repository</pr-form-control-caption>
+  </pr-form-control>
 </div>`;
-const reactiveFormsClass = `readonly visibility = new FormControl('private');
-readonly options = [
-  { value: 'public', label: 'Public', caption: 'Anyone on the internet can see this repository' },
-  { value: 'private', label: 'Private', caption: 'You choose who can see this repository' },
-];`;
+const reactiveFormsClass = `readonly visibility = new FormControl('private');`;
 @Component({
   selector: 'app-radio-reactive-forms-example',
   imports: [FIELD, PrFormControlCaption, PrText, ReactiveFormsModule],
@@ -112,10 +110,6 @@ readonly options = [
 })
 class RadioReactiveFormsExample {
   readonly visibility = new FormControl('private');
-  readonly options = [
-    { value: 'public', label: 'Public', caption: 'Anyone on the internet can see this repository' },
-    { value: 'private', label: 'Private', caption: 'You choose who can see this repository' },
-  ];
 }
 
 const ngModelTemplate = `<div role="radiogroup" aria-labelledby="merge-label"
