@@ -19,6 +19,11 @@ import { ThemeSwitcher } from './theme-switcher';
           <li>
             <a routerLink="/theming" routerLinkActive ariaCurrentWhenActive="page">Theming</a>
           </li>
+          <li>
+            <a routerLink="/localization" routerLinkActive ariaCurrentWhenActive="page"
+              >Localization</a
+            >
+          </li>
         </ul>
         <h2 class="nav-heading">Components</h2>
         <ul>

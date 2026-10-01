@@ -1,6 +1,7 @@
 import { NgComponentOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { PrLink } from 'ngx-primer/link';
 import { findComponentDocs } from '../examples/component-docs';
 import { ComponentStatus } from '../examples/docs-model';
 import { ExampleFrame } from '../examples/example-frame';
@@ -20,7 +21,7 @@ const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
  */
 @Component({
   selector: 'app-component-page',
-  imports: [ApiReference, ExampleFrame, NgComponentOutlet, Prose, RouterLink],
+  imports: [ApiReference, ExampleFrame, NgComponentOutlet, PrLink, Prose, RouterLink],
   template: `
     @if (docs(); as docs) {
       <h1>{{ docs.title }}</h1>
@@ -53,7 +54,7 @@ const STATUS_DESCRIPTIONS: Record<ComponentStatus, string> = {
             <code>&#64;primer/react&#64;{{ docs.port.portBaseline }}</code>
             @for (module of docs.port.cssModules; track module.source) {
               <span class="muted">
-                · <a [href]="module.url">{{ module.source }}</a>
+                · <a prLink inline [href]="module.url">{{ module.source }}</a>
               </span>
             }
           </dd>
