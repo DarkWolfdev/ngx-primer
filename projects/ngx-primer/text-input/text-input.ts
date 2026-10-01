@@ -3,6 +3,7 @@ import {
   booleanAttribute,
   Directive,
   inject,
+  InjectionToken,
   input,
 } from '@angular/core';
 import {
@@ -17,6 +18,12 @@ export type PrTextInputSize = 'small' | 'medium' | 'large';
 
 /** The validation state of a TextInput. Matches `validationStatus` on Primer React's `TextInput`. */
 export type PrTextInputValidationStatus = 'error' | 'success';
+
+/**
+ * Provided by the `<pr-text-input>` Frame (`PrTextInputFrame`). A TextInput inside a Frame leaves
+ * the look to the Frame and becomes an unstyled input, as in Primer React. Not public API.
+ */
+export const PR_TEXT_INPUT_FRAME = new InjectionToken<true>('PR_TEXT_INPUT_FRAME');
 
 /**
  * Turns a native `<input>` into a Primer TextInput.
@@ -34,6 +41,10 @@ export type PrTextInputValidationStatus = 'error' | 'success';
  * state of the Validation Message from the Form Control, and tells the Form Control whether it is
  * required or disabled.
  *
+ * For a Leading Visual, Trailing Visual, or Trailing Action, put the input in a `<pr-text-input>`
+ * Frame. The Frame then shows the TextInput's size, `block`, `contrast`, `monospace`,
+ * validation, and disabled state; set them on the input as usual.
+ *
  * @example
  * <pr-form-control>
  *   <label prFormControlLabel>Name</label>
@@ -44,18 +55,22 @@ export type PrTextInputValidationStatus = 'error' | 'success';
   selector: 'input[prTextInput]',
   providers: [{ provide: PR_FORM_FIELD, useFactory: () => inject(PrTextInput).prFormField }],
   host: {
-    // Without a frame, the input is its own wrapper: it carries the classes and data attributes
+    // Without a Frame, the input is its own wrapper: it carries the classes and data attributes
     // of Primer React's TextInputWrapper (`ngx-primer/internal`, text-input-wrapper.css).
-    class: 'pr-TextInputBaseWrapper pr-TextInputWrapper',
-    'data-component': 'TextInput',
-    'data-no-leading-visual': 'true',
-    'data-no-trailing-visual': 'true',
-    'data-no-trailing-action': 'true',
-    '[attr.data-size]': 'size() ?? null',
-    '[attr.data-block]': 'block() || null',
-    '[attr.data-contrast]': 'contrast() || null',
-    '[attr.data-monospace]': 'monospace() || null',
-    '[attr.data-validation]': 'prFormField.validationStatus() ?? null',
+    // Inside a `<pr-text-input>` Frame, the Frame carries them and the input is Primer React's
+    // UnstyledTextInput (text-input-frame.css) with none of them.
+    '[class.pr-TextInputBaseWrapper]': '!framed',
+    '[class.pr-TextInputWrapper]': '!framed',
+    '[class.pr-UnstyledTextInput]': 'framed',
+    '[attr.data-component]': "framed ? 'input' : 'TextInput'",
+    '[attr.data-no-leading-visual]': "framed ? null : 'true'",
+    '[attr.data-no-trailing-visual]': "framed ? null : 'true'",
+    '[attr.data-no-trailing-action]': "framed ? null : 'true'",
+    '[attr.data-size]': 'framed ? null : (size() ?? null)',
+    '[attr.data-block]': 'framed ? null : (block() || null)',
+    '[attr.data-contrast]': 'framed ? null : (contrast() || null)',
+    '[attr.data-monospace]': 'framed ? null : (monospace() || null)',
+    '[attr.data-validation]': 'framed ? null : (prFormField.validationStatus() ?? null)',
     '[attr.id]': 'prFormField.id()',
     '[attr.aria-describedby]': 'prFormField.describedBy()',
     '[attr.aria-invalid]': 'prFormField.ariaInvalid()',
@@ -106,6 +121,9 @@ export class PrTextInput implements AfterContentChecked {
 
   /** Internal: the TextInput's side of the Form Control contract (`ngx-primer/internal`). */
   readonly prFormField = new PrFormFieldState('text', this);
+
+  /** Whether a `<pr-text-input>` Frame around the input carries its look. */
+  protected readonly framed = inject(PR_TEXT_INPUT_FRAME, { optional: true }) !== null;
 
   constructor() {
     loadStyles(PrTextInputWrapperStyles);
