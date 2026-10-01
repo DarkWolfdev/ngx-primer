@@ -246,9 +246,11 @@
 
 /*
  * UnstyledTextInput and `.TextArea`: native fields don't inherit the font. Primer React's
- * `.Select` sets no font family, so a select keeps the browser's.
+ * `.Select` sets no font family, so a select keeps the browser's. A `[data-monospace]` field
+ * keeps the module's monospace font (the input inherits it from the wrapper in Primer React);
+ * the second `:where()` keeps the specificity at one class.
  */
-.pr-TextInputBaseWrapper:where(input, textarea) {
+.pr-TextInputBaseWrapper:where(input, textarea):where(:not([data-monospace])) {
   font-family: inherit;
 }
 

@@ -69,6 +69,15 @@ test('the bare input is styled as its own frame', async ({ page }) => {
   expect(await css(input, 'outline-width')).toBe('2px');
 });
 
+test('a bare monospace input shows its value in the monospace font', async ({ page }) => {
+  const frame = await openExample(page, { component: 'text-input', id: 'monospace' }, light);
+  const input = frame.getByRole('textbox');
+
+  const fontFamily = await css(input, 'font-family');
+  expect(fontFamily).not.toBe(await css(page.locator('body'), 'font-family'));
+  expect(fontFamily).toMatch(/ui-monospace.*monospace$/);
+});
+
 test('a disabled input shows the disabled look', async ({ page }) => {
   const frame = await openExample(page, { component: 'text-input', id: 'disabled' }, light);
   const input = frame.getByRole('textbox', { name: 'Name' });
