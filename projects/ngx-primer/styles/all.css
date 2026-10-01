@@ -1,0 +1,7 @@
+/*
+ * ngx-primer: everything an app needs to get started.
+ * Base Styles plus the `light` and `dark` Themes. Add further Themes from `ngx-primer/styles/themes/`.
+ */
+@import './base.css';
+@import './themes/light.css';
+@import './themes/dark.css';
