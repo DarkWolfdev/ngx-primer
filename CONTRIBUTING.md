@@ -200,7 +200,7 @@ The value is most useful when the example has the same content as the story (the
 
 Commands:
 
-- `npm run reference`: builds the docs app and writes the report to `reference-report/index.html`. `npm run reference -- --component button --theme dark` narrows the run; `-- --help` lists all options.
+- `npm run reference`: builds the docs app and writes the report to `reference-report/index.html`. `npm run reference -- --component button --theme dark` narrows the run; `-- --help` lists all options. The local docs and Storybook servers use ports 4331 and 4332; set `REFERENCE_DOCS_PORT` and `REFERENCE_STORYBOOK_PORT` when several checkouts compare at the same time.
 - `npm run reference:storybook`: builds Primer React's Storybook from the git tag of the Port Baseline (`@primer/react@<version>`) into `.cache/reference-storybook/<version>/`. `npm run reference` does this itself when the folder is missing. It takes about two minutes once per Port Baseline. On Linux it needs git and Node.js; on Windows and macOS it runs in the Playwright Docker image, because Primer React's repository does not check out on Windows.
 - In GitHub Actions: the "Reference Comparison" workflow (`workflow_dispatch`) runs the same and uploads the report as the artifact `reference-report`. It is not part of CI and never fails.
 

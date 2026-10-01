@@ -29,8 +29,8 @@ import { defaultBaseline, ensureStorybook, readMarker } from './storybook.mjs';
 const THEMES = ['light', 'dark', 'light_high_contrast'];
 /** Base href of the docs build (GitHub Pages), as in `playwright.config.ts`. */
 const DOCS_BASE = '/ngx-primer/';
-const DOCS_PORT = 4331;
-const STORYBOOK_PORT = 4332;
+/** Default ports of the two local servers; override them with the environment variables below. */
+const DEFAULT_PORTS = { docs: 4331, storybook: 4332 };
 const PARALLEL = 4;
 
 const HELP = `Usage: npm run reference -- [options]
@@ -52,7 +52,42 @@ Options:
   --theme <name>          Only compare in this Theme (repeatable; default: ${THEMES.join(', ')})
   --out <dir>             Report folder (default: reference-report)
   -h, --help              Show this help
+
+Environment:
+  REFERENCE_DOCS_PORT       Port of the local docs server (default: ${DEFAULT_PORTS.docs})
+  REFERENCE_STORYBOOK_PORT  Port of the local Storybook server (default: ${DEFAULT_PORTS.storybook})
+                            Set both when several checkouts compare at the same time.
 `;
+
+/**
+ * Ports of the local docs and Storybook servers: `REFERENCE_DOCS_PORT` and
+ * `REFERENCE_STORYBOOK_PORT`, else 4331 and 4332 (like `E2E_PORT` for Seam 2).
+ *
+ * @param {Record<string, string | undefined>} env
+ * @returns {{ docs: number, storybook: number }}
+ */
+export function serverPorts(env) {
+  /** @param {string} name @param {number} fallback */
+  const port = (name, fallback) => {
+    const value = env[name];
+    if (value === undefined || value === '') return fallback;
+    const number = Number(value);
+    if (!Number.isInteger(number) || number < 1 || number > 65535) {
+      throw new Error(`${name} must be a port number (1-65535), not "${value}".`);
+    }
+    return number;
+  };
+  const ports = {
+    docs: port('REFERENCE_DOCS_PORT', DEFAULT_PORTS.docs),
+    storybook: port('REFERENCE_STORYBOOK_PORT', DEFAULT_PORTS.storybook),
+  };
+  if (ports.docs === ports.storybook) {
+    throw new Error(
+      `REFERENCE_DOCS_PORT and REFERENCE_STORYBOOK_PORT must differ (${ports.docs}).`,
+    );
+  }
+  return ports;
+}
 
 /**
  * Every example the docs build prerendered: `examples/<component>/<id>/index.html`.
@@ -144,6 +179,7 @@ const message = (error) => (error instanceof Error ? error.message : String(erro
  * @param {object} options
  * @param {string[]} options.argv
  * @param {string} options.root Repo root.
+ * @param {Record<string, string | undefined>} [options.env] Environment (server ports).
  * @param {(text: string) => void} [options.stdout]
  * @param {(text: string) => void} [options.stderr]
  * @returns {Promise<number>}
@@ -151,6 +187,7 @@ const message = (error) => (error instanceof Error ? error.message : String(erro
 export async function main({
   argv,
   root,
+  env = process.env,
   stdout = (text) => process.stdout.write(text),
   stderr = (text) => process.stderr.write(text),
 }) {
@@ -174,6 +211,14 @@ export async function main({
   if (args.help) {
     stdout(HELP);
     return 0;
+  }
+  let ports;
+  try {
+    ports = serverPorts(env);
+  } catch (error) {
+    stderr(`${message(error)}
+`);
+    return 2;
   }
   const themes = args.theme ?? THEMES;
   const unknownThemes = themes.filter((theme) => !THEMES.includes(theme));
@@ -221,7 +266,7 @@ export async function main({
         });
       }
       const marker = readMarker(dir);
-      const server = await serve(root, { dir, base: '/', port: STORYBOOK_PORT });
+      const server = await serve(root, { dir, base: '/', port: ports.storybook });
       cleanup.push(server.stop);
       storybookUrl = server.url;
       reference = { url: dir, version: marker?.version, pinned: marker !== undefined };
@@ -238,7 +283,7 @@ export async function main({
     });
     const stories = new Set(Object.keys(index.entries));
 
-    const docs = await serve(root, { dir: dist, base: DOCS_BASE, port: DOCS_PORT });
+    const docs = await serve(root, { dir: dist, base: DOCS_BASE, port: ports.docs });
     cleanup.push(docs.stop);
 
     const out = isAbsolute(args.out) ? args.out : resolve(root, args.out);
