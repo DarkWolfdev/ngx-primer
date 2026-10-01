@@ -1,0 +1,57 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Link/Link.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Link/Link.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.Link` -> `.pr-Link`.
+ * - Inline links are underlined by default instead of only inside an ancestor with
+ *   `[data-a11y-link-underlines='true']` (GitHub's "Link underlines" setting), so links in
+ *   running text never rely on color alone (WCAG 1.4.1). An ancestor with
+ *   `[data-a11y-link-underlines='false']` turns the underline off again. Same specificity as upstream.
+ */
+:where(.pr-Link) {
+  color: var(--fgColor-accent);
+  text-decoration: none;
+  text-underline-offset: 0.05rem;
+
+  /* Reset for button tags */
+  &:is(button) {
+    display: inline-block;
+    padding: 0;
+    font-size: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    background-color: transparent;
+    border: 0;
+    appearance: none;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  /*
+    Inline links (inside a text block) should have underline based on accessibility setting set in data-attribute
+    (ngx-primer: underlined unless an ancestor opts out with data-a11y-link-underlines='false', see header)
+  */
+  &:where([data-inline='true']):not([data-a11y-link-underlines='false'] *) {
+    text-decoration: underline;
+
+    &:hover {
+      text-decoration: none;
+    }
+  }
+
+  &:where([data-muted='true']) {
+    color: var(--fgColor-muted);
+
+    &:hover {
+      color: var(--fgColor-accent);
+      text-decoration: none;
+    }
+  }
+}
