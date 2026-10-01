@@ -56,8 +56,9 @@ export class PrFormControlLabel {
   readonly visuallyHidden = input(false, { transform: booleanAttribute });
 
   /**
-   * The text of the required marker. Without it, a required field shows `*`. Setting it shows the
-   * marker even when the field is not required.
+   * The text of the required marker, shown while the field is required. Without it, the marker
+   * is `*`. It only changes the text: whether the field is required comes from the field itself
+   * (unlike Primer React, where `requiredText` alone shows the marker).
    */
   readonly requiredText = input<string>();
 
@@ -70,7 +71,6 @@ export class PrFormControlLabel {
 
   protected readonly parts = inject(PR_FORM_CONTROL_PARTS);
 
-  protected readonly showRequiredText = computed(
-    () => this.parts.required() || this.requiredText() !== undefined,
-  );
+  /** The Field is the single source of truth for "required". */
+  protected readonly showRequiredText = computed(() => this.parts.required());
 }

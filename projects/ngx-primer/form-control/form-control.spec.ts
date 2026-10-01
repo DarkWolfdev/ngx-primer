@@ -321,6 +321,21 @@ describe('PrFormControl', () => {
       expect(screen.getByRole('textbox', { name: /^Name\s*\(required\)$/ })).toBeInTheDocument();
     });
 
+    it('shows no requiredText while the field is optional', async () => {
+      const { rerender } = await render(
+        `<pr-form-control>
+           <label prFormControlLabel requiredText="(required)">Name</label>
+           <input prTextInput [required]="mandatory" />
+         </pr-form-control>`,
+        { imports: PARTS, componentProperties: { mandatory: false } },
+      );
+      const input = screen.getByRole('textbox', { name: 'Name' });
+      expect(screen.queryByText('(required)')).not.toBeInTheDocument();
+
+      await rerender({ componentProperties: { mandatory: true } });
+      expect(input).toHaveAccessibleName(/^Name\s*\(required\)$/);
+    });
+
     it('follows a bound required attribute', async () => {
       const { rerender } = await render(
         `<pr-form-control>
