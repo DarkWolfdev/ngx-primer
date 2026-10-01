@@ -45,20 +45,22 @@ const captionTemplate = `<pr-form-control>
 })
 class RadioCaptionExample {}
 
-const leadingVisualTemplate = `<pr-form-control>
-  <pr-form-control-leading-visual>
-    <pr-octicon [icon]="MarkGithubIcon" />
-  </pr-form-control-leading-visual>
-  <input type="radio" prRadio name="default-radio-name" value="default" />
-  <label prFormControlLabel>Default label</label>
-</pr-form-control>
-<pr-form-control>
-  <pr-form-control-leading-visual>
-    <pr-avatar><img src="avatars/person.svg" /></pr-avatar>
-  </pr-form-control-leading-visual>
-  <input type="radio" prRadio name="default-radio-name" value="default" />
-  <label prFormControlLabel>Default label</label>
-</pr-form-control>`;
+const leadingVisualTemplate = `<div style="display: grid; gap: var(--base-size-8)">
+  <pr-form-control>
+    <pr-form-control-leading-visual>
+      <pr-octicon [icon]="MarkGithubIcon" />
+    </pr-form-control-leading-visual>
+    <input type="radio" prRadio name="default-radio-name" value="default" />
+    <label prFormControlLabel>Default label</label>
+  </pr-form-control>
+  <pr-form-control>
+    <pr-form-control-leading-visual>
+      <pr-avatar><img src="avatars/person.svg" /></pr-avatar>
+    </pr-form-control-leading-visual>
+    <input type="radio" prRadio name="default-radio-name" value="default" />
+    <label prFormControlLabel>Default label</label>
+  </pr-form-control>
+</div>`;
 @Component({
   selector: 'app-radio-leading-visual-example',
   imports: [FIELD, PrFormControlLeadingVisual, PrOcticon, PrAvatar],
@@ -82,9 +84,11 @@ const disabledTemplate = `<pr-form-control>
 })
 class RadioDisabledExample {}
 
-// A group of radios needs a label of its own. Until the RadioGroup exists, this example labels
-// the group with `role="radiogroup"` and `aria-labelledby`.
-const reactiveFormsTemplate = `<div role="radiogroup" aria-labelledby="visibility-label">
+// A group of radios needs a label of its own. Until the RadioGroup exists, these examples label
+// the group with `role="radiogroup"` and `aria-labelledby`, and keep 8px between the radios, so
+// each keeps a 24px target (WCAG 2.5.8).
+const reactiveFormsTemplate = `<div role="radiogroup" aria-labelledby="visibility-label"
+  style="display: grid; gap: var(--base-size-8)">
   <span prText id="visibility-label" weight="semibold">Visibility</span>
   @for (option of options; track option.value) {
     <pr-form-control>
@@ -114,7 +118,8 @@ class RadioReactiveFormsExample {
   ];
 }
 
-const ngModelTemplate = `<div role="radiogroup" aria-labelledby="merge-label">
+const ngModelTemplate = `<div role="radiogroup" aria-labelledby="merge-label"
+  style="display: grid; gap: var(--base-size-8)">
   <span prText id="merge-label" weight="semibold">Merge method</span>
   <pr-form-control>
     <input type="radio" prRadio name="merge" value="merge" [(ngModel)]="method" />
@@ -140,7 +145,8 @@ class RadioNgModelExample {
   method = 'squash';
 }
 
-const signalFormsTemplate = `<div role="radiogroup" aria-labelledby="theme-label">
+const signalFormsTemplate = `<div role="radiogroup" aria-labelledby="theme-label"
+  style="display: grid; gap: var(--base-size-8)">
   <span prText id="theme-label" weight="semibold">Theme</span>
   <pr-form-control>
     <input type="radio" prRadio value="light" [formField]="appearance.theme" />
@@ -223,6 +229,7 @@ export const docs: ComponentDocs = {
     'Reactive Forms (`formControlName`, `[formControl]`), Template-driven Forms (`ngModel`), and Signal Forms (`[formField]`) bind the selected value directly: bind every radio of the group to the same control or field and give each its own `value`.',
     "Every Radio needs a visible label. Put it in a [Form Control](/components/form-control) with a `<label prFormControlLabel>`: the label then names the Radio, sits next to it, and enlarges the area people can click, since the circle itself is only 16 by 16 pixels. A Caption is read as the Radio's description.",
     'The group needs a label of its own, too, e.g. a `<fieldset>` with a `<legend>`, or `role="radiogroup"` with `aria-labelledby` as in the examples above. A single Radio cannot be required, only its group, so the Form Control never shows a required marker for it.',
+    'The circle is 16 by 16 pixels. Stack Radios with at least 8px between their Form Controls, as in the examples above, so that each keeps the 24 by 24 pixel target WCAG 2.2 asks for (2.5.8).',
     'Unlike Primer React, `prRadio` sets no `aria-checked`: the native checked state is exposed already and stays correct when people select a Radio.',
     "See Primer's [Radio accessibility guidance](https://primer.style/product/components/radio/accessibility/).",
   ],

@@ -85,18 +85,21 @@ const indeterminateTemplate = `<pr-form-control>
 })
 class CheckboxIndeterminateExample {}
 
-const selectAllTemplate = `<pr-form-control>
-  <input type="checkbox" prCheckbox
-    [checked]="allSelected()" [indeterminate]="someSelected()" (change)="toggleAll()" />
-  <label prFormControlLabel>All repositories</label>
-</pr-form-control>
-@for (repository of repositories; track repository) {
+// Stacked Checkboxes keep 8px between them, so each keeps a 24px target (WCAG 2.5.8).
+const selectAllTemplate = `<div style="display: grid; gap: var(--base-size-8)">
   <pr-form-control>
     <input type="checkbox" prCheckbox
-      [checked]="selected().includes(repository)" (change)="toggle(repository)" />
-    <label prFormControlLabel>{{ repository }}</label>
+      [checked]="allSelected()" [indeterminate]="someSelected()" (change)="toggleAll()" />
+    <label prFormControlLabel>All repositories</label>
   </pr-form-control>
-}`;
+  @for (repository of repositories; track repository) {
+    <pr-form-control>
+      <input type="checkbox" prCheckbox
+        [checked]="selected().includes(repository)" (change)="toggle(repository)" />
+      <label prFormControlLabel>{{ repository }}</label>
+    </pr-form-control>
+  }
+</div>`;
 const selectAllClass = `readonly repositories = ['primer/react', 'primer/css', 'primer/primitives'];
 readonly selected = signal(['primer/react']);
 readonly allSelected = computed(() => this.selected().length === this.repositories.length);
@@ -237,6 +240,7 @@ export const docs: ComponentDocs = {
     "Every Checkbox needs a visible label. Put it in a [Form Control](/components/form-control) with a `<label prFormControlLabel>`: the label then names the Checkbox, sits next to it, and enlarges the area people can click, since the box itself is only 16 by 16 pixels. A Caption is read as the Checkbox's description.",
     '`indeterminate` sets the native `indeterminate` property and `aria-checked="mixed"`, so screen readers announce the Checkbox as partially checked. Use it for a Checkbox that selects a list of items while only some are selected. Toggling the Checkbox ends the state, as on any native checkbox; bind `[(indeterminate)]`, or derive it from the items as in the example above.',
     "A Checkbox that has to be checked, such as accepting terms, shows the required marker in its Form Control for the `required` attribute, `Validators.requiredTrue`, or Signal Forms' `required()`. A single Checkbox shows no Validation Message, as in Primer React: explain the problem in text next to it, or group the Checkboxes in a CheckboxGroup.",
+    'The box is 16 by 16 pixels. Stack Checkboxes with at least 8px between their Form Controls, as in the "Select all" example, so that each keeps the 24 by 24 pixel target WCAG 2.2 asks for (2.5.8).',
     'A disabled Checkbox cannot be focused, so people using a keyboard or screen reader may not find it or learn why it is unavailable. Prefer keeping it enabled and explaining what is wrong.',
     "See Primer's [Checkbox accessibility guidance](https://primer.style/product/components/checkbox/accessibility/).",
   ],
