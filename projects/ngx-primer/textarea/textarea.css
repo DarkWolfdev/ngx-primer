@@ -17,6 +17,7 @@
  *   `.pr-Textarea-CharacterCounter--error`. The character counter is not built yet.
  * - Added after the module: the "Bare textarea" block. When porting Port Drift, check whether a
  *   change to `.TextArea` above needs the same change there.
+ * - A stylelint disable comment for `field-sizing` (progressive enhancement, see below).
  */
 .pr-Textarea {
   width: 100%;
@@ -50,6 +51,7 @@
 }
 
 .pr-Textarea[data-auto-size='true'] {
+  /* stylelint-disable-next-line plugin/browser-compat -- progressive enhancement: without it, autoSize keeps the rows' height */
   field-sizing: content;
 }
 
@@ -100,6 +102,7 @@
   }
 
   &:where([data-auto-size='true']) {
+    /* stylelint-disable-next-line plugin/browser-compat -- progressive enhancement: without it, autoSize keeps the rows' height */
     field-sizing: content;
   }
 

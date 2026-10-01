@@ -11,7 +11,10 @@
  *   `& > img`: the image fills the element, which sizes, rounds, and clips it.
  * - `@custom-media` queries are replaced by their values from
  *   @primer/primitives/dist/css/functional/size/viewport.css.
+ * - A stylelint disable comment for `--avatarSize-*`, which no stylesheet defines: PrAvatar sets
+ *   them in its `[style]` binding, as Primer React sets them inline.
  */
+/* stylelint-disable csstools/value-no-unknown-custom-properties -- --avatarSize-* come from PrAvatar's style binding */
 :where(.pr-Avatar) {
   display: inline-block;
   width: var(--avatarSize-regular);
@@ -52,3 +55,4 @@
     height: 100%;
   }
 }
+/* stylelint-enable csstools/value-no-unknown-custom-properties */

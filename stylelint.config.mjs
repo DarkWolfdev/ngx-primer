@@ -16,6 +16,7 @@
 // - Its scss, styled-components, and `.module.css` overrides do not apply to us.
 
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 
@@ -64,7 +65,15 @@ export default {
           'functional/typography/typography.css',
           'functional/motion/motion.css',
           'functional/themes/light.css',
-        ].map((file) => require.resolve(`@primer/primitives/dist/css/${file}`)),
+        ]
+          .map((file) => require.resolve(`@primer/primitives/dist/css/${file}`))
+          // Ported Primer React properties that one of our files defines for another:
+          // TextInputWrapper defines `--inner-action-size` for TextInputInnerAction (the Frame).
+          .concat(
+            fileURLToPath(
+              new URL('projects/ngx-primer/internal/text-input-wrapper.css', import.meta.url),
+            ),
+          ),
       },
     ],
   },
