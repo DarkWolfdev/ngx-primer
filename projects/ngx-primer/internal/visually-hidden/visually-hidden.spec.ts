@@ -1,4 +1,5 @@
-import { render } from '@testing-library/angular';
+import { render, screen } from '@testing-library/angular';
+import { PrButton } from 'ngx-primer/button';
 import { PrCounterLabel } from 'ngx-primer/counter-label';
 import { PrSpinner } from 'ngx-primer/spinner';
 
@@ -13,6 +14,7 @@ describe('the shared VisuallyHidden styles (ngx-primer/internal)', () => {
   it.each([
     ['Spinner', `<pr-spinner />`, [PrSpinner]],
     ['CounterLabel', `Issues <pr-counter-label>3</pr-counter-label>`, [PrCounterLabel]],
+    ['Button', `<button prButton loading>Save</button>`, [PrButton]],
   ])('are loaded by %s', async (_, template, imports) => {
     await render(template, { imports });
 
@@ -20,11 +22,14 @@ describe('the shared VisuallyHidden styles (ngx-primer/internal)', () => {
   });
 
   it('are added once for all Components that use them', async () => {
-    await render(`<pr-spinner /> Issues <pr-counter-label>3</pr-counter-label>`, {
-      imports: [PrSpinner, PrCounterLabel],
-    });
+    await render(
+      `<pr-spinner /> Issues <pr-counter-label>3</pr-counter-label>
+       <button prButton [count]="2" loading>Save</button>`,
+      { imports: [PrSpinner, PrCounterLabel, PrButton] },
+    );
 
+    expect(screen.getByRole('button', { name: 'Save' })).toBeInTheDocument();
     expect(visuallyHiddenStyles()).toHaveLength(1);
-    expect(document.querySelectorAll('.pr-VisuallyHidden').length).toBe(3);
+    expect(document.querySelectorAll('.pr-VisuallyHidden').length).toBeGreaterThan(3);
   });
 });

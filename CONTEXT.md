@@ -68,6 +68,14 @@ _Avoid_: error, error message
 An Octicon, Avatar, or similar placed before or after a Component's main content.
 _Avoid_: icon slot, prefix/suffix
 
+**Trailing Action**:
+An Octicon at the very end of a Button, after its Trailing Visual, that hints at what the Button does, e.g. a triangle on a Button that opens a menu.
+_Avoid_: trailing icon, dropdown arrow
+
+**Counter**:
+A count shown after a Button's label, rendered as a CounterLabel, e.g. the number of watchers.
+_Avoid_: badge, count bubble
+
 **Built-in string**:
 A text a Component renders on its own, such as the label of the Banner's dismiss button or the Spinner's screen reader text. It has an English default, can be overridden app-wide with `providePrimerI18n`, and per instance with an input of the same name.
 _Avoid_: label (a Form Control's label is something else), message, translation

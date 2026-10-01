@@ -22,3 +22,9 @@ The decision above holds for form elements, but the mechanics differ. `<input>` 
 - Components with attribute selectors on form elements (as for `button[prButton]`): it would carry the styles itself, but its template would be empty or a bare `<ng-content />`, and a template on a void element is misleading. A Directive with the style loader gives the same result.
 - Wrapper Components only (`<pr-text-input>` always required): closer to Primer React's DOM, but every native attribute, ARIA attribute, and form binding would have to be forwarded to an inner input.
 - Global CSS only (`ngx-primer/styles/forms.css`): no loader needed, but apps would have to include an extra stylesheet, and styles would no longer ship with the Component.
+
+## Addendum: styles shared by Components
+
+Status: accepted (milestone 1, with the complete Button).
+
+Styles that several Components share are not attached with `styleUrl` to one of them: that would duplicate them in every Component that reuses them and in the document. They live in `ngx-primer/internal` with a loader Component each and are added through the same style loader as the form Directives' styles. Button's ported `ButtonBase.module.css` (`button.css`), which IconButton reuses as in Primer React, and `VisuallyHidden.module.css`, which Spinner, CounterLabel, and Button use for screen-reader-only text, are ported once there. The behavior Button and IconButton share (inputs, data attributes, the loading state) is an internal base class next to them.

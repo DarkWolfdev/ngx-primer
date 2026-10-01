@@ -66,6 +66,7 @@ Inside the workspace, `ngx-primer/<entry-point>` resolves to the sources (see `p
 - **Port, don't invent.** Component styles are ported from Primer React's CSS Modules. Every ported file starts with a header comment naming its source path and `@primer/react` version (its **Port Baseline**).
 - **Mechanics:**
   - styles ship with the Component, using `ViewEncapsulation.None`
+  - styles that several Components share (Button's styles, which IconButton reuses; VisuallyHidden for screen-reader-only text) live in the internal entry point `ngx-primer/internal` and are added to the document once through its style loader
   - classes are stable and prefixed (`.pr-Button`). A CSS Module's root class becomes `.pr-<Component>`, every other class `.X` becomes `.pr-<Component>-X` with the local name kept verbatim (`.ButtonContent` → `.pr-Button-ButtonContent`)
   - Variant and Size are data attributes (`data-variant`, `data-size`), as in Primer React
 - **Primer variables only.** Every color, spacing, size, radius, shadow, and font value is a Primer variable. Stylelint rejects hard-coded values.
@@ -237,7 +238,7 @@ Every Component records its Status and what it was ported from in a `port.json` 
 - `reference`: the Component's page on primer.style. Required for every Component with a docs page.
 - `portBaseline`: the `@primer/react` version the Component was last ported from.
 - `primerStatus`: Primer's own status for the Component, which is the `status` of the first `metadata` id in `generated/components.json` at the Port Baseline (e.g. `alpha`). It can differ from the label primer.style shows. Required exactly when `metadata` is not empty. `npm run port:drift` reports it if it does not match the Port Baseline.
-- `cssModules`: each ported CSS Module, as its path below `packages/react/src/` in Primer React, and the file it was ported to, relative to `port.json`. A Component that reuses another Component's styles lists that module and file too (IconButton lists `Button/ButtonBase.module.css` and `../button/button.css`). Use `[]` if the Component has no styles.
+- `cssModules`: each ported CSS Module, as its path below `packages/react/src/` in Primer React, and the file it was ported to, relative to `port.json`. A Component that reuses another Component's styles lists that module and file too (IconButton lists `Button/ButtonBase.module.css` and `../internal/button.css`). Use `[]` if the Component has no styles.
 - `metadata`: the Component's ids in `@primer/react/generated/components.json`, Primer React's metadata file that documents the props. Use `[]` if it has none.
 
 `npm run lint` checks that the Port Manifest and the header comments of the ported CSS files agree: every listed CSS Module has a header in its ported file with the same source and Port Baseline, and every header is listed in a `port.json`.

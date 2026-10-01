@@ -8,3 +8,7 @@
 export { PrStyleLoader, loadStyles } from './style-loader';
 export { PrTextInputWrapperStyles } from './text-input-wrapper';
 export { PrVisuallyHiddenStyles } from './visually-hidden/visually-hidden';
+export { PrLiveRegion, PR_LIVE_REGION_DELAY_MS } from './live-region';
+export { PrButtonStyles } from './button-styles';
+export { PrButtonBase } from './button-base';
+export type { PrButtonSize, PrButtonVariant } from './button-base';

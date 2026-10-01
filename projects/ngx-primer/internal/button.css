@@ -10,6 +10,10 @@
  *   every other class `.X` -> `.pr-Button-X`.
  * - postcss-mixins are expanded inline: `@mixin focusOutline` and
  *   `@mixin focusOutlineOnEmphasis` (packages/react/src/_postcss-mixins at the same version).
+ * - The label is projected content, so `.pr-Button-Label` is always rendered; Primer React leaves
+ *   it out without children. Added `& :where(.pr-Button-Label:empty) { display: none; }`, and
+ *   `&:where([data-icon-only-counter])` (Counter + Leading Visual + no children) becomes
+ *   `&:where([data-has-count]:has(> .pr-Button-ButtonContent > .pr-Button-LeadingVisual + .pr-Button-Label:empty))`.
  */
 /* Base styles */
 .pr-Button {
@@ -187,6 +191,10 @@
     line-height: var(--text-body-lineHeight-medium);
     white-space: nowrap;
     grid-area: text;
+  }
+
+  & :where(.pr-Button-Label:empty) {
+    display: none;
   }
 
   & :where([data-component='trailingVisual']) {
@@ -715,7 +723,7 @@
 
   /* Icon-only + Counter */
 
-  &:where([data-icon-only-counter]) {
+  &:where([data-has-count]:has(> .pr-Button-ButtonContent > .pr-Button-LeadingVisual + .pr-Button-Label:empty)) {
     /* stylelint-disable-next-line primer/spacing */
     padding-inline: var(--control-medium-paddingInline-condensed);
 
