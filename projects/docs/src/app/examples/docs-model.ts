@@ -23,6 +23,12 @@ export interface DocsExample {
    * the comparison report then lists the example as missing a Reference Story.
    */
   readonly referenceStory?: string;
+  /**
+   * Shows the example at the full width of its preview on the Component page instead of
+   * centered: for Components that fill their container, such as a Banner or a `block` Button.
+   * The example's own page is not affected.
+   */
+  readonly fullWidth?: boolean;
 }
 
 /**

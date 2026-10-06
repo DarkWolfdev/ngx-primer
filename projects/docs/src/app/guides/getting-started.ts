@@ -18,6 +18,8 @@ import {
   PROVIDER_CODE,
   STYLES_CODE,
 } from './getting-started-code';
+import { CodeBlock } from '../shell/code-block';
+import { PAGE_STYLES } from '../shell/page-styles';
 
 /**
  * The form of the guide, running live. Its template and styles are the constants the guide
@@ -60,7 +62,7 @@ class ProfileForm {
 /** Guide page: install ngx-primer, add the styles and the Theme, build a first form. */
 @Component({
   selector: 'app-getting-started-page',
-  imports: [ProfileForm, PrLink, RouterLink],
+  imports: [CodeBlock, ProfileForm, PrLink, RouterLink],
   template: `
     <h1>Getting started</h1>
     <p>
@@ -70,7 +72,7 @@ class ProfileForm {
     </p>
 
     <h2>Install the package</h2>
-    <pre class="code" tabindex="0"><code>{{ installCode }}</code></pre>
+    <app-code-block class="code" [code]="installCode" />
     <p>
       The package needs <code>&#64;angular/core</code>, <code>&#64;angular/common</code>, and
       <code>&#64;angular/forms</code> version 22, which every Angular 22 app has. Primer's tokens
@@ -83,7 +85,7 @@ class ProfileForm {
       <code>dark</code> Themes. Add it before your own styles, so they can use Primer's variables,
       such as <code>var(--fgColor-muted)</code>:
     </p>
-    <pre class="code" tabindex="0"><code>{{ stylesCode }}</code></pre>
+    <app-code-block class="code" [code]="stylesCode" />
     <p>
       Each Component brings its own styles; you add nothing else. To load other Themes or only the
       ones you use, see
@@ -102,7 +104,7 @@ class ProfileForm {
       element. Color Mode <code>auto</code> follows the system setting. With server rendering the
       attributes are already part of the server HTML.
     </p>
-    <pre class="code" tabindex="0"><code>{{ providerCode }}</code></pre>
+    <app-code-block class="code" [code]="providerCode" />
 
     <h2>Build a first form</h2>
     <p>
@@ -113,7 +115,7 @@ class ProfileForm {
       Message. This form uses Signal Forms; Reactive Forms and Template-driven Forms work the same
       way.
     </p>
-    <pre class="code" tabindex="0"><code>{{ profileFormCode }}</code></pre>
+    <app-code-block class="code" [code]="profileFormCode" />
     <p>Here it is, running. Save without a name to see the Validation Message:</p>
     <div class="demo" data-getting-started-demo>
       <app-getting-started-profile-form />
@@ -135,22 +137,7 @@ class ProfileForm {
       </li>
     </ul>
   `,
-  styles: `
-    .code {
-      padding: var(--stack-padding-normal);
-      overflow: auto;
-      font-family: var(--fontStack-monospace);
-      font-size: var(--text-body-size-small);
-      background-color: var(--bgColor-muted);
-      border: var(--borderWidth-thin) solid var(--borderColor-default);
-      border-radius: var(--borderRadius-medium);
-    }
-    .demo {
-      padding: var(--stack-padding-normal);
-      border: var(--borderWidth-thin) solid var(--borderColor-default);
-      border-radius: var(--borderRadius-medium);
-    }
-  `,
+  styles: PAGE_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GettingStartedPage {

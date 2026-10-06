@@ -125,7 +125,7 @@ _Avoid_: visual diff, Primer screenshot check
 ### Docs and testing
 
 **Docs Shell**:
-The frame of the docs app around every page except the bare example pages: the header with the Theme switcher, the navigation (Guides, Components), and the main area.
+The frame of the docs app around every page except the bare example pages: the header (product name, section links, Theme menu), the navigation (Guides, Components), and the main area with the page in a centered column.
 _Avoid_: layout, chrome (both also mean other things)
 
 **Seam**:

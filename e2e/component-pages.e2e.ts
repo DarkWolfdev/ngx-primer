@@ -3,7 +3,7 @@
 // proves that facts and API come from port.json and the library's code.
 
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOCS_DIST, formatViolations, THEMES, WCAG_TAGS, type Theme } from './docs-examples';
@@ -82,4 +82,70 @@ test('the Button page shows its port.json facts and the API from the code', asyn
     main.getByRole('region', { name: 'Slots' }).getByRole('rowheader', { name: 'Default' }),
   ).toBeVisible();
   await expect(main.getByRole('heading', { level: 4, name: 'PrButtonVariant' })).toBeVisible();
+});
+
+test('an example shows its preview, its code, a Copy button, and a link to its own page', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await openComponentPage(page, 'button', THEMES[0]);
+  const example = page.getByRole('region', { name: 'Default', exact: true });
+
+  await expect(example.locator('[data-example="button/default"]')).toBeVisible();
+  await expect(example.locator('pre code')).toHaveText('<button prButton>Default</button>');
+  await expect(
+    example.getByRole('link', { name: 'Open Default example on its own' }),
+  ).toHaveAttribute('href', /\/examples\/button\/default$/);
+
+  await example.getByRole('button', { name: 'Copy Default example code' }).click();
+  await expect(example.getByRole('status')).toHaveText('Copied Default example code');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    '<button prButton>Default</button>',
+  );
+});
+
+test('long example code starts collapsed and expands', async ({ page }) => {
+  await openComponentPage(page, 'banner', THEMES[0]);
+  const example = page.getByRole('region', { name: 'Dismiss', exact: true });
+  const code = example.locator('pre');
+  const collapsedHeight = (await code.boundingBox())!.height;
+
+  const toggle = example.getByRole('button', { name: 'Show full code' });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toHaveAttribute('aria-controls', (await code.getAttribute('id'))!);
+  await toggle.click();
+
+  await expect(example.getByRole('button', { name: 'Show less code' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  expect((await code.boundingBox())!.height).toBeGreaterThan(collapsedHeight);
+});
+
+test("the docs text uses Mona Sans, examples keep the Components' font stack", async ({ page }) => {
+  const monaSansFiles = () =>
+    page.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .map((entry) => entry.name)
+        .filter((name) => /mona-sans/.test(name)),
+    );
+  const fontOf = (locator: Locator) =>
+    locator.evaluate((element) => getComputedStyle(element).fontFamily);
+
+  await openComponentPage(page, 'button', THEMES[0]);
+  await page.evaluate(() => document.fonts.ready);
+  const main = page.getByRole('main');
+  expect(await fontOf(main.getByRole('heading', { level: 1 }))).toMatch(/^"Mona Sans Variable"/);
+  expect(await monaSansFiles()).not.toEqual([]);
+  const inPreview = await fontOf(page.locator('[data-example="button/default"] button'));
+  expect(inPreview).not.toContain('Mona Sans Variable');
+
+  // The example's own page (Seam 2's screenshots) neither uses nor downloads the font.
+  await page.goto('examples/button/default/?theme=light');
+  await expect(page.locator('html')).toHaveAttribute('data-docs-ready', '');
+  await page.evaluate(() => document.fonts.ready);
+  expect(await fontOf(page.locator('[data-example="button/default"] button'))).toBe(inPreview);
+  expect(await monaSansFiles()).toEqual([]);
 });

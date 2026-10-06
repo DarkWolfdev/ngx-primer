@@ -120,9 +120,15 @@ The docs app is statically prerendered and hosted on GitHub Pages. It uses only 
 - the API: inputs, outputs, and slots with types and defaults, the exported types, and other exports
 - accessibility notes
 
-Guides (Getting started, Theming, Localization) are pages in `projects/docs/src/app/guides/`, each with a route in `app.routes.ts` and a link in the Docs Shell's Guides list. Seam 2 checks each one with axe in `e2e/<guide>.e2e.ts`. The code of the Getting started guide lives in `guides/getting-started-code.ts`, which the [smoke test](#smoke-test) builds in a new app, so keep it free of imports.
+Guides (Getting started, Theming, Localization) are pages in `projects/docs/src/app/guides/`, each with a route in `app.routes.ts` and an entry in the Docs Shell's `GUIDES` list (`shell/shell.ts`). Seam 2 checks each one with axe in `e2e/<guide>.e2e.ts`. The code of the Getting started guide lives in `guides/getting-started-code.ts`, which the [smoke test](#smoke-test) builds in a new app, so keep it free of imports.
 
-The docs also offer a switcher for every Theme. Only `light` and `dark` are in the docs' initial stylesheet; every other Theme is a separate, non-injected style bundle (`theme-<file name>.css`, see `styles` in `angular.json`) that the docs load before switching to it.
+The Docs Shell (`shell/shell.ts`) gives every page the same frame: a header with the product name, the section links, and the Theme menu; the navigation; and a centered content column. Pages build on it like this:
+
+- **Typography:** add `PAGE_STYLES` (`shell/page-styles.ts`) to the page component's `styles`. It styles headings, paragraphs, inline code, tables (`.table-wrapper`), and live demos (`.demo`) in that component's own template only, so the examples inside a page keep their look.
+- **Code:** show code with `<app-code-block class="code" [code]="…" />` (`shell/code-block.ts`), never a bare `<pre>`. It has a Copy button and keeps long lines scrollable by keyboard; with `collapseAfter` long code starts collapsed.
+- **Font:** the docs text is Mona Sans, self-hosted from `@fontsource-variable/mona-sans` (OFL-1.1, see `THIRD_PARTY_LICENSES`) under the family name `Mona Sans Variable`. Only the Docs Shell uses it. Components keep Primer's font stack: previews on Component pages and `.demo` boxes switch back to it, and example pages never load the font, so their screenshots do not depend on it.
+
+The docs also offer a Theme menu with every Theme. Only `light` and `dark` are in the docs' initial stylesheet; every other Theme is a separate, non-injected style bundle (`theme-<file name>.css`, see `styles` in `angular.json`) that the docs load before switching to it.
 
 ### Where a Component page comes from
 
@@ -176,7 +182,7 @@ To add an example:
 
 1. Open (or create, see [Adding a Component page](#adding-a-component-page)) `projects/docs/src/app/component-docs/<entry-point>/<entry-point>.docs.ts`.
 2. Add a standalone component that renders the example. Keep its template in a constant and pass the same constant as the example's `code`, so the docs show exactly what runs.
-3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name. If Primer React's Storybook has a matching story, add its id as `referenceStory` (see [Reference Comparison](#reference-comparison)).
+3. Add `{ id, title, component, code }` to `examples`. The `id` (lowercase letters, digits, dashes) is the URL segment and the screenshot name. If Primer React's Storybook has a matching story, add its id as `referenceStory` (see [Reference Comparison](#reference-comparison)). The Component page centers the example in its preview; for a Component that fills its container (a Banner, a `block` Button or field), add `fullWidth: true`.
 4. Run `npm run e2e:update` (needs Docker) and commit the new screenshots in `e2e/snapshots/<entry-point>/`. Without Docker, run the "Update screenshots" workflow on your branch in GitHub Actions.
 
 Commands:

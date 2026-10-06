@@ -1,1 +1,9 @@
 /* Global styles of the docs app. ngx-primer's `all.css` is loaded before this file (angular.json). */
+
+/*
+ * Mona Sans, the docs' text font (as on primer.style), self-hosted (OFL-1.1, see
+ * THIRD_PARTY_LICENSES). Only the Docs Shell uses it, under the family name "Mona Sans Variable";
+ * Components keep Primer's font stack, whose "Mona Sans VF" this does not provide, so example
+ * pages render as before. Browsers download the font only for pages that use it.
+ */
+@import '@fontsource-variable/mona-sans/wght.css';

@@ -225,6 +225,7 @@ export const docs: ComponentDocs = {
       id: 'signal-forms',
       title: 'Validation with Signal Forms',
       component: FormControlSignalFormsExample,
+      fullWidth: true,
       code: withClass(signalFormsTemplate, signalFormsClass),
       referenceStory: 'components-formcontrol-features--validation-example',
     },

@@ -7,6 +7,8 @@ import {
   type PrI18nStrings,
 } from 'ngx-primer/i18n';
 import { PrSpinner } from 'ngx-primer/spinner';
+import { CodeBlock } from '../shell/code-block';
+import { PAGE_STYLES } from '../shell/page-styles';
 
 const PROVIDER_CODE = `// app.config.ts
 import { ApplicationConfig } from '@angular/core';
@@ -126,9 +128,13 @@ class DemoLanguageState {
       display: grid;
       gap: var(--stack-gap-condensed);
       justify-items: start;
-      padding: var(--stack-padding-normal);
+      padding: var(--base-size-24);
+      margin-block: 0 var(--base-size-24);
+      font-family: var(--BaseStyles-fontFamily, var(--fontStack-system));
+      font-size: var(--text-body-size-medium);
+      line-height: var(--BaseStyles-lineHeight, var(--base-text-lineHeight-normal));
       border: var(--borderWidth-thin) solid var(--borderColor-default);
-      border-radius: var(--borderRadius-medium);
+      border-radius: var(--borderRadius-large);
     }
     label {
       font-weight: var(--base-text-weight-semibold);
@@ -174,7 +180,7 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
 /** Guide page: built-in strings, `providePrimerI18n`, per-instance inputs. */
 @Component({
   selector: 'app-localization-page',
-  imports: [LocalizationDemo],
+  imports: [CodeBlock, LocalizationDemo],
   template: `
     <h1>Localization</h1>
     <p>
@@ -230,9 +236,9 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       Add <code>providePrimerI18n</code> to the application config. Strings you leave out keep their
       English default.
     </p>
-    <pre class="code" tabindex="0"><code>{{ providerCode }}</code></pre>
+    <app-code-block class="code" [code]="providerCode" />
     <p>With Angular's built-in i18n, mark the strings with <code>$localize</code>:</p>
-    <pre class="code" tabindex="0"><code>{{ localizeCode }}</code></pre>
+    <app-code-block class="code" [code]="localizeCode" />
 
     <h2>Switch the language at runtime</h2>
     <p>
@@ -240,9 +246,9 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       returns either the strings or a function that computes them from signals. The Components
       update when those signals change.
     </p>
-    <pre class="code" tabindex="0"><code>{{ runtimeCode }}</code></pre>
+    <app-code-block class="code" [code]="runtimeCode" />
     <p>A signal of the strings works too. Give it the type <code>PrI18nOverrides</code>:</p>
-    <pre class="code" tabindex="0"><code>{{ signalCode }}</code></pre>
+    <app-code-block class="code" [code]="signalCode" />
 
     <h2>Translate one part of the app</h2>
     <p>
@@ -250,7 +256,7 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       route. It applies below that point and overrides the strings of the outer one, string by
       string.
     </p>
-    <pre class="code" tabindex="0"><code>{{ sectionCode }}</code></pre>
+    <app-code-block class="code" [code]="sectionCode" />
     <p>This example has its own <code>providePrimerI18n</code> that follows the select:</p>
     <app-localization-demo />
 
@@ -259,33 +265,9 @@ function stringRows(defaults: PrI18nStrings): StringRow[] {
       Every Component with a built-in string has an input of the same name. Set it to describe what
       this instance is about; leave it unset to use the app's string.
     </p>
-    <pre class="code" tabindex="0"><code>{{ instanceCode }}</code></pre>
+    <app-code-block class="code" [code]="instanceCode" />
   `,
-  styles: `
-    .code {
-      padding: var(--stack-padding-normal);
-      overflow: auto;
-      font-family: var(--fontStack-monospace);
-      font-size: var(--text-body-size-small);
-      background-color: var(--bgColor-muted);
-      border: var(--borderWidth-thin) solid var(--borderColor-default);
-      border-radius: var(--borderRadius-medium);
-    }
-    .table-wrapper {
-      overflow-x: auto;
-    }
-    caption {
-      font-weight: var(--base-text-weight-semibold);
-      text-align: start;
-      padding-block-end: var(--base-size-8);
-    }
-    th,
-    td {
-      padding: var(--base-size-4) var(--base-size-8);
-      text-align: start;
-      border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
-    }
-  `,
+  styles: PAGE_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LocalizationPage {
