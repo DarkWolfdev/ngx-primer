@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   DOCUMENT,
   ElementRef,
   inject,
@@ -90,9 +91,13 @@ const GUIDES: readonly { readonly path: string; readonly title: string }[] = [
         <ul>
           @for (guide of guides; track guide.path) {
             <li>
-              <a [routerLink]="guide.path" routerLinkActive ariaCurrentWhenActive="page">{{
-                guide.title
-              }}</a>
+              <a
+                [routerLink]="guide.path"
+                routerLinkActive
+                ariaCurrentWhenActive="page"
+                (click)="closeDrawer()"
+                >{{ guide.title }}</a
+              >
             </li>
           }
         </ul>
@@ -104,6 +109,7 @@ const GUIDES: readonly { readonly path: string; readonly title: string }[] = [
                 [routerLink]="['/components', docs.slug]"
                 routerLinkActive
                 ariaCurrentWhenActive="page"
+                (click)="closeDrawer()"
                 >{{ docs.title }}</a
               >
             </li>
@@ -329,19 +335,41 @@ export class Shell {
   protected readonly ThreeBarsIcon = ThreeBarsIcon;
 
   constructor() {
-    // Narrow viewports: close the navigation drawer once a page is chosen in it.
+    // Browser only: the server DOM knows no popovers.
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
+
+    // Close the drawer after any navigation, including history navigation.
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => {
-        const nav = this.nav()?.nativeElement;
-        // Browser only: the server DOM knows no popovers.
-        if (isPlatformBrowser(this.platformId) && nav?.matches(':popover-open')) {
-          nav.hidePopover();
-        }
-      });
+      .subscribe(() => this.closeDrawer());
+
+    // The drawer exists only in the narrow layout: leaving it closes the drawer, so the
+    // navigation turns back into the ordinary sidebar.
+    const narrow = this.document.defaultView?.matchMedia('(width < 768px)');
+    const onLayoutChange = (query: MediaQueryListEvent) => {
+      if (!query.matches) {
+        this.closeDrawer();
+      }
+    };
+    narrow?.addEventListener('change', onLayoutChange);
+    inject(DestroyRef).onDestroy(() => narrow?.removeEventListener('change', onLayoutChange));
+  }
+
+  /**
+   * Closes the navigation drawer, if open. The links in it call this too: `NavigationEnd`
+   * alone misses the link of the page already open, because the Router skips navigation to
+   * the same URL.
+   */
+  protected closeDrawer(): void {
+    const nav = this.nav()?.nativeElement;
+    if (nav?.matches(':popover-open')) {
+      nav.hidePopover();
+    }
   }
 
   /** Moves focus to the page, without changing the URL (the docs use a `<base href>`). */
