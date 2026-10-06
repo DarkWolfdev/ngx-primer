@@ -522,6 +522,7 @@ export const docs: ComponentDocs = {
       id: 'block',
       title: 'Block',
       component: ButtonBlockExample,
+      fullWidth: true,
       code: blockTemplate,
       referenceStory: 'components-button-features--block',
     },
@@ -529,6 +530,7 @@ export const docs: ComponentDocs = {
       id: 'align-content',
       title: 'Content alignment',
       component: ButtonAlignContentExample,
+      fullWidth: true,
       code: alignContentTemplate,
     },
     {

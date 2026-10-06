@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PrLink } from 'ngx-primer/link';
+import { PAGE_STYLES } from './page-styles';
 
 /** A piece of a paragraph: plain text, inline code, or a link. */
 export type InlineSegment =
@@ -62,17 +63,17 @@ export function parseInline(text: string): InlineSegment[] {
       </p>
     }
   `,
-  styles: `
-    :host {
-      display: block;
-    }
-    p {
-      margin-block: 0 var(--base-size-8);
-    }
-    p:last-child {
-      margin-block-end: 0;
-    }
-  `,
+  styles: [
+    PAGE_STYLES,
+    `
+      p {
+        margin-block: 0 var(--base-size-12);
+      }
+      p:last-child {
+        margin-block-end: 0;
+      }
+    `,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Prose {

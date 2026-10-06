@@ -238,6 +238,7 @@ export const docs: ComponentDocs = {
       id: 'block',
       title: 'Block',
       component: TextareaBlockExample,
+      fullWidth: true,
       code: blockTemplate,
       referenceStory: 'components-textarea-features--block',
     },

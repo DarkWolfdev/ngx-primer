@@ -234,6 +234,7 @@ export const docs: ComponentDocs = {
       id: 'block',
       title: 'Block',
       component: SelectBlockExample,
+      fullWidth: true,
       code: blockTemplate,
       referenceStory: 'components-select-features--block',
     },

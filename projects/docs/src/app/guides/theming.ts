@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { PR_DARK_THEMES, PR_LIGHT_THEMES, PrThemeService } from 'ngx-primer/theme';
 import { themeLabel } from '../docs-theme';
+import { CodeBlock } from '../shell/code-block';
+import { PAGE_STYLES } from '../shell/page-styles';
 
 const STYLES_CODE = `// angular.json, in the build options of your app
 "styles": [
@@ -86,6 +88,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
 /** Guide page: Themes, Color Mode, `providePrimerTheme`, `PrThemeService`. */
 @Component({
   selector: 'app-theming-page',
+  imports: [CodeBlock],
   template: `
     <h1>Theming</h1>
     <p>
@@ -96,7 +99,8 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       reads its colors from the active Theme.
     </p>
     <p>
-      This page is rendered in the Theme you pick at the top. Right now the Color Mode is
+      This page is rendered in the Theme you pick in the Theme menu at the top. Right now the Color
+      Mode is
       <code>{{ theme.colorMode() }}</code
       >, which resolves to <code>{{ theme.resolvedColorMode() }}</code
       >, with the light Theme <code>{{ theme.lightTheme() }}</code> and the dark Theme
@@ -109,12 +113,12 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       <code>ngx-primer/styles/all.css</code> contains the Base Styles and the <code>light</code> and
       <code>dark</code> Themes. Add more Themes as separate files:
     </p>
-    <pre class="code" tabindex="0"><code>{{ stylesCode }}</code></pre>
+    <app-code-block class="code" [code]="stylesCode" />
     <p>
       To ship only what you use, combine <code>ngx-primer/styles/base.css</code> with single Themes
       instead of <code>all.css</code>:
     </p>
-    <pre class="code" tabindex="0"><code>{{ pickStylesCode }}</code></pre>
+    <app-code-block class="code" [code]="pickStylesCode" />
     <p>
       A Theme's colors apply only when its file is loaded. Every Theme of
       <code>&#64;primer/primitives</code> ships as its own file:
@@ -158,7 +162,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       <code>data-light-theme</code>, and <code>data-dark-theme</code>, which the Theme stylesheets
       read.
     </p>
-    <pre class="code" tabindex="0"><code>{{ providerCode }}</code></pre>
+    <app-code-block class="code" [code]="providerCode" />
 
     <h2>Switch at runtime</h2>
     <p>
@@ -169,7 +173,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       system setting changes while the app runs. <code>PR_LIGHT_THEMES</code> and
       <code>PR_DARK_THEMES</code> list every Theme name, e.g. for a Theme picker.
     </p>
-    <pre class="code" tabindex="0"><code>{{ serviceCode }}</code></pre>
+    <app-code-block class="code" [code]="serviceCode" />
 
     <h2>Save the choice</h2>
     <p>
@@ -177,9 +181,9 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       or your backend. This example restores the Color Mode from local storage in the browser and
       saves every change:
     </p>
-    <pre class="code" tabindex="0"><code>{{ saveCode }}</code></pre>
+    <app-code-block class="code" [code]="saveCode" />
     <p>
-      These docs work the same way: the Theme picker at the top saves your choice in local storage.
+      These docs work the same way: the Theme menu at the top saves your choice in local storage.
     </p>
 
     <h2>Server rendering</h2>
@@ -193,34 +197,7 @@ function themeRow(name: (typeof PR_LIGHT_THEMES | typeof PR_DARK_THEMES)[number]
       already carries the user's Theme.
     </p>
   `,
-  styles: `
-    .code {
-      padding: var(--stack-padding-normal);
-      overflow: auto;
-      font-family: var(--fontStack-monospace);
-      font-size: var(--text-body-size-small);
-      background-color: var(--bgColor-muted);
-      border: var(--borderWidth-thin) solid var(--borderColor-default);
-      border-radius: var(--borderRadius-medium);
-    }
-    .table-wrapper {
-      overflow-x: auto;
-    }
-    table {
-      text-align: start;
-    }
-    caption {
-      font-weight: var(--base-text-weight-semibold);
-      text-align: start;
-      padding-block-end: var(--base-size-8);
-    }
-    th,
-    td {
-      padding: var(--base-size-4) var(--base-size-8);
-      text-align: start;
-      border-bottom: var(--borderWidth-thin) solid var(--borderColor-default);
-    }
-  `,
+  styles: PAGE_STYLES,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThemingPage {

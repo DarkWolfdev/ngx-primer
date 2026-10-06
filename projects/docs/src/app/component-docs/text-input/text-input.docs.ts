@@ -304,6 +304,7 @@ export const docs: ComponentDocs = {
       id: 'block',
       title: 'Block',
       component: TextInputBlockExample,
+      fullWidth: true,
       code: blockTemplate,
       referenceStory: 'components-textinput-features--block',
     },
