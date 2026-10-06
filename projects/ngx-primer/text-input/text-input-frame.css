@@ -1,0 +1,89 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/UnstyledTextInput.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/UnstyledTextInput.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The `<input prTextInput>` inside a `<pr-text-input>` Frame. The Frame carries the look of the
+ * field (text-input-wrapper.css in `ngx-primer/internal`); the input itself is transparent, as in
+ * Primer React.
+ *
+ * Port changes (everything else is verbatim):
+ * - The CSS Module class is global and prefixed: `.Input` -> `.pr-UnstyledTextInput`.
+ */
+.pr-UnstyledTextInput {
+  width: 100%;
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  appearance: none;
+
+  &:focus {
+    outline: 0;
+  }
+}
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/internal/components/TextInputInnerAction.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/internal/components/TextInputInnerAction.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * The Trailing Action of a `<pr-text-input>` Frame: the Frame wraps the projected IconButton in
+ * `.pr-TextInputInnerAction-TextInputAction`.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.X` -> `.pr-TextInputInnerAction-X`.
+ * - `.Invisible`, which Primer React puts on an invisible Trailing Action's IconButton, matches the
+ *   app's projected IconButton instead: `.pr-Button:where(.pr-TextInputInnerAction-TextInputAction
+ *   > [data-variant='invisible'])`. Same specificity as `.Invisible`; the Frame loads Button's
+ *   styles before these, so they win over Button's at equal specificity, as in Primer React.
+ * - A stylelint disable comment for the 44px touch target (this repo's size-unit rule).
+ */
+.pr-Button:where(.pr-TextInputInnerAction-TextInputAction > [data-variant='invisible']) {
+  position: relative;
+  padding-top: var(--base-size-2);
+  padding-right: var(--base-size-4);
+  padding-bottom: var(--base-size-2);
+  padding-left: var(--base-size-4);
+  color: var(--fgColor-muted);
+  background-color: transparent;
+
+  &:hover,
+  &:focus {
+    color: var(--fgColor-default);
+  }
+
+  &[data-component='IconButton'] {
+    width: var(--inner-action-size);
+    height: var(--inner-action-size);
+  }
+
+  @media (pointer: coarse) {
+    ::after {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      left: 0;
+      /* stylelint-disable-next-line declaration-property-unit-disallowed-list */
+      min-height: 44px;
+      content: '';
+      transform: translateY(-50%);
+    }
+  }
+}
+
+.pr-TextInputInnerAction-TextInputAction {
+  margin-right: var(--base-size-4);
+  margin-left: var(--base-size-4);
+  /* stylelint-disable-next-line primer/typography */
+  line-height: 0;
+}
+
+.pr-TextInputInnerAction-ConditionalTooltip {
+  display: inline-block;
+}

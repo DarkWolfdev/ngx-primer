@@ -1,0 +1,11 @@
+/dist
+/out-tsc
+/coverage
+/.angular
+/node_modules
+package-lock.json
+.scratch/
+/test-results
+/playwright-report
+/.cache
+/reference-report

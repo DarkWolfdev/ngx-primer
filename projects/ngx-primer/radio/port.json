@@ -1,0 +1,12 @@
+{
+  "component": "Radio",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/radio/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "Checkbox/shared.module.css", "port": "../internal/checkbox-shared.css" },
+    { "source": "Radio/Radio.module.css", "port": "radio.css" }
+  ],
+  "metadata": ["radio"]
+}

@@ -1,0 +1,9 @@
+{
+  "component": "Spinner",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/spinner/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Spinner/Spinner.module.css", "port": "spinner.css" }],
+  "metadata": ["spinner"]
+}

@@ -1,0 +1,173 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Select/Select.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Select/Select.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * In Primer React, a TextInputWrapper `<span>` draws the frame, `.Select` is the unstyled
+ * `<select>` inside it, and `.ArrowIndicator` an `<svg>` after it. `<select prSelect>` has no
+ * such span: it is its own wrapper (classes `.pr-TextInputBaseWrapper .pr-TextInputWrapper
+ * .pr-Select-TextInputWrapper`, see `internal/text-input-wrapper.css`) and does not carry
+ * `.pr-Select`. The block after the module applies the module's rules to it.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Select` -> `.pr-Select`, `.TextInputWrapper`
+ *   -> `.pr-Select-TextInputWrapper`, `.Disabled` -> `.pr-Select-Disabled`, `.ArrowIndicator` ->
+ *   `.pr-Select-ArrowIndicator`.
+ * - Added after the module: the "Bare select" block. The arrow is not an `<svg>` element: a
+ *   Component on a native `<select>` cannot add an element next to it, and a `<select>` renders
+ *   no pseudo-elements. The block draws the same two triangles (8px wide, 4px high, at the same
+ *   place in the same 16px box) with `currentColor` gradients in the background, so the arrow
+ *   follows the text color in every Theme and in the disabled state, as the `<svg>` with
+ *   `fill="currentColor"` does. In forced colors mode, browsers drop gradients, so the block
+ *   shows the original path as a background image there, in `FieldText` or `GrayText` (the
+ *   colors the module means; its quoted values are invalid). When porting Port Drift, check
+ *   whether a change to the module needs the same change there.
+ */
+.pr-Select {
+  width: 100%;
+  /* stylelint-disable-next-line primer/spacing */
+  margin-top: 1px;
+  /* stylelint-disable-next-line primer/spacing */
+  margin-bottom: 1px;
+  /* stylelint-disable-next-line primer/spacing */
+  margin-left: 1px;
+  font-size: inherit;
+  color: currentColor;
+
+  /* Firefox hacks:
+   * 1. Makes Firefox's native dropdown menu's background match the theme.
+   *    background-color should be 'transparent', but Firefox uses the background-color on
+   *    <select> to determine the background color used for the dropdown menu.
+   * 2. Adds 1px margins to the <select> so the background color doesn't hide the focus outline created with an inset box-shadow.
+   */
+  background-color: inherit;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  appearance: none;
+
+  /* 2. Prevents visible overlap of partially transparent background colors.
+   *    'colors.input.disabledBg' happens to be partially transparent in light mode, so we use a
+   *    transparent background-color on a disabled <select>.
+   */
+  &:disabled {
+    background-color: transparent;
+  }
+
+  /* 3. Maintain dark bg color in Firefox on Windows high-contrast mode
+   *    Firefox makes the <select>'s background color white when setting 'background-color: transparent;'
+   */
+  @media screen and (forced-colors: active) {
+    &:disabled {
+      background-color: -moz-combobox;
+    }
+  }
+}
+
+.pr-Select-TextInputWrapper {
+  position: relative;
+  overflow: hidden;
+
+  @media screen and (forced-colors: active) {
+    svg {
+      /* stylelint-disable-next-line declaration-property-value-no-unknown */
+      fill: 'FieldText';
+    }
+  }
+}
+
+.pr-Select-Disabled {
+  @media screen and (forced-colors: active) {
+    svg {
+      /* stylelint-disable-next-line declaration-property-value-no-unknown */
+      fill: 'GrayText';
+    }
+  }
+}
+
+.pr-Select-ArrowIndicator {
+  position: absolute;
+  top: 50%;
+  right: var(--base-size-4);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/*
+ * ngx-primer: Bare select. `<select prSelect>` is its own wrapper. Same specificity as the
+ * wrapper's rules; select.css is loaded after text-input-wrapper.css, so these win.
+ */
+.pr-Select-TextInputWrapper:where(select) {
+  /*
+   * `.Select`: no native look. Its font size and color come from the wrapper rules on the same
+   * element, its background color too (`inherit` would take the parent's).
+   */
+  appearance: none;
+  /* stylelint-disable-next-line primer/typography */
+  line-height: normal;
+
+  /*
+   * The browser centers a select's text with `align-items: center` (its default style). The
+   * wrapper's `align-items: stretch` is meant for the wrapper's children; on the bare select it
+   * would move the text to the top.
+   */
+  align-items: center;
+
+  /*
+   * Chrome fades a disabled select (`opacity: 0.7` in its default style). In Primer React that
+   * fades only the select's text inside the wrapper; here it would fade the whole frame and the
+   * arrow. The bare select keeps the wrapper's disabled look instead, text in
+   * `--fgColor-disabled` included.
+   */
+  &:where(:disabled) {
+    opacity: 1;
+  }
+
+  /*
+   * The wrapper's `[data-no-leading-visual][data-no-trailing-visual][data-no-trailing-action] >
+   * select` padding (12px) plus the inner select's margins: 1px on the left (`.Select`), 8px on
+   * the right (`.TextInputWrapper > :not(:last-child)`, the arrow being the last child). The text
+   * thus starts and ends where it does in Primer React, just before the arrow.
+   */
+  /* stylelint-disable-next-line primer/spacing */
+  padding-right: calc(var(--base-size-12) + var(--base-size-8));
+  /* stylelint-disable-next-line primer/spacing */
+  padding-left: calc(var(--base-size-12) + 1px);
+
+  /*
+   * `.ArrowIndicator`: a 16px box, `right: var(--base-size-4)`, vertically centered. In it, a
+   * triangle pointing up (x 3.65-11.65, y 3.9-7.9) and one pointing down (y 9-13), each drawn
+   * as two 4px squares cut along the diagonal. The 1px blend along the cut stands in for the
+   * `<svg>`'s anti-aliasing.
+   */
+  --pr-select-arrow-up: calc(50% - 2.103px);
+  --pr-select-arrow-down: calc(50% + 3px);
+  --pr-select-arrow-left: calc(var(--base-size-4) + 8.353px);
+  --pr-select-arrow-right: calc(var(--base-size-4) + 4.353px);
+
+  background-image:
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), currentColor calc(50% + 0.5px)),
+    linear-gradient(to bottom left, transparent calc(50% - 0.5px), currentColor calc(50% + 0.5px)),
+    linear-gradient(to top right, transparent calc(50% - 0.5px), currentColor calc(50% + 0.5px)),
+    linear-gradient(to top left, transparent calc(50% - 0.5px), currentColor calc(50% + 0.5px));
+  background-repeat: no-repeat;
+  background-position:
+    right var(--pr-select-arrow-left) top var(--pr-select-arrow-up),
+    right var(--pr-select-arrow-right) top var(--pr-select-arrow-up),
+    right var(--pr-select-arrow-left) top var(--pr-select-arrow-down),
+    right var(--pr-select-arrow-right) top var(--pr-select-arrow-down);
+  background-size: var(--base-size-4) var(--base-size-4);
+
+  /* `.TextInputWrapper svg` and `.Disabled svg` in forced colors mode. */
+  @media screen and (forced-colors: active) {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='FieldText'%3E%3Cpath d='m4.074 9.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.043 9H4.251a.25.25 0 0 0-.177.427ZM4.074 7.47 7.47 4.073a.25.25 0 0 1 .354 0L11.22 7.47a.25.25 0 0 1-.177.426H4.251a.25.25 0 0 1-.177-.426Z'/%3E%3C/svg%3E");
+    background-position: right var(--base-size-4) center;
+    background-size: auto;
+
+    &:where(:disabled) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='GrayText'%3E%3Cpath d='m4.074 9.427 3.396 3.396a.25.25 0 0 0 .354 0l3.396-3.396A.25.25 0 0 0 11.043 9H4.251a.25.25 0 0 0-.177.427ZM4.074 7.47 7.47 4.073a.25.25 0 0 1 .354 0L11.22 7.47a.25.25 0 0 1-.177.426H4.251a.25.25 0 0 1-.177-.426Z'/%3E%3C/svg%3E");
+    }
+  }
+}

@@ -1,0 +1,15 @@
+/* Type-checks the compile-check script and its Seam 3 tests from their JSDoc (`npm run typecheck`). The fixtures are Angular code that must NOT compile; they have their own tsconfig in `fixtures/`. */
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "allowJs": true,
+    "checkJs": true,
+    "target": "ES2022",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "noEmit": true
+  },
+  "include": ["./**/*.mjs"]
+}

@@ -1,0 +1,7 @@
+.Box {
+  display: inline-flex;
+}
+
+.SpinnerAnimation {
+  animation: rotate-keyframes 1s linear infinite;
+}

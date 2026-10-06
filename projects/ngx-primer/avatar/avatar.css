@@ -1,0 +1,58 @@
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/Avatar/Avatar.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/Avatar/Avatar.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes (everything else is verbatim):
+ * - CSS Module classes are global and prefixed: `.Avatar` -> `.pr-Avatar`.
+ * - The class sits on the `<pr-avatar>` element that wraps the native `<img>`. Added rule
+ *   `& > img`: the image fills the element, which sizes, rounds, and clips it.
+ * - `@custom-media` queries are replaced by their values from
+ *   @primer/primitives/dist/css/functional/size/viewport.css.
+ * - A stylelint disable comment for `--avatarSize-*`, which no stylesheet defines: PrAvatar sets
+ *   them in its `[style]` binding, as Primer React sets them inline.
+ */
+/* stylelint-disable csstools/value-no-unknown-custom-properties -- --avatarSize-* come from PrAvatar's style binding */
+:where(.pr-Avatar) {
+  display: inline-block;
+  width: var(--avatarSize-regular);
+  height: var(--avatarSize-regular);
+  overflow: hidden; /* Ensure page layout in Firefox should images fail to load */
+  /* stylelint-disable-next-line primer/typography */
+  line-height: 1;
+  vertical-align: middle;
+  border-radius: 50%;
+  /* stylelint-disable-next-line primer/box-shadow */
+  box-shadow: 0 0 0 1px var(--avatar-borderColor);
+
+  &:where([data-square]) {
+    /* stylelint-disable-next-line primer/borders */
+    border-radius: clamp(4px, calc(var(--avatarSize-regular) - 24px), var(--borderRadius-medium));
+  }
+
+  &:where([data-responsive]) {
+    @media screen and (max-width: calc(48rem - 0.02px)) {
+      width: var(--avatarSize-narrow);
+      height: var(--avatarSize-narrow);
+    }
+
+    @media screen and (min-width: 48rem) {
+      width: var(--avatarSize-regular);
+      height: var(--avatarSize-regular);
+    }
+
+    @media screen and (min-width: 87.5rem) {
+      width: var(--avatarSize-wide);
+      height: var(--avatarSize-wide);
+    }
+  }
+
+  & > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+/* stylelint-enable csstools/value-no-unknown-custom-properties */

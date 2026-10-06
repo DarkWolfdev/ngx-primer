@@ -1,0 +1,17 @@
+.ButtonBase {
+  display: flex;
+  height: var(--control-medium-size);
+
+  &:focus-visible {
+    @mixin focusOutline;
+  }
+
+  &:where([data-size='small']) {
+    height: var(--control-small-size);
+    padding: 0 var(--control-small-paddingInline-condensed);
+  }
+
+  & :where(.Label) {
+    white-space: nowrap;
+  }
+}

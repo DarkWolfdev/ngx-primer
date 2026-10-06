@@ -1,0 +1,22 @@
+{
+  "component": "FormControl",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/form-control/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "FormControl/FormControl.module.css", "port": "form-control.css" },
+    { "source": "FormControl/FormControlCaption.module.css", "port": "form-control.css" },
+    { "source": "FormControl/FormControlLeadingVisual.module.css", "port": "form-control.css" },
+    { "source": "internal/components/InputLabel.module.css", "port": "form-control.css" },
+    {
+      "source": "internal/components/InputValidation.module.css",
+      "port": "../internal/input-validation.css"
+    },
+    {
+      "source": "internal/components/ValidationAnimationContainer.module.css",
+      "port": "../internal/input-validation.css"
+    }
+  ],
+  "metadata": ["form_control"]
+}

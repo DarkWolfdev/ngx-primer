@@ -1,0 +1,107 @@
+/*
+ * ngx-primer Base Styles.
+ *
+ * 1. The Theme-independent Primitives (size, spacing, typography, motion, borders),
+ *    passed through unchanged from @primer/primitives (inlined at build time).
+ * 2. The Base Styles ported from Primer React.
+ *
+ * Color Primitives come from the Theme files in `./themes/`.
+ */
+@import '@primer/primitives/dist/css/base/size/size.css';
+@import '@primer/primitives/dist/css/base/size/z-index.css';
+@import '@primer/primitives/dist/css/base/typography/typography.css';
+@import '@primer/primitives/dist/css/base/motion/motion.css';
+@import '@primer/primitives/dist/css/functional/size/border.css';
+@import '@primer/primitives/dist/css/functional/size/breakpoints.css';
+@import '@primer/primitives/dist/css/functional/size/radius.css';
+@import '@primer/primitives/dist/css/functional/size/size.css';
+@import '@primer/primitives/dist/css/functional/size/size-coarse.css';
+@import '@primer/primitives/dist/css/functional/size/size-fine.css';
+@import '@primer/primitives/dist/css/functional/size/z-index.css';
+@import '@primer/primitives/dist/css/functional/spacing/space.css';
+@import '@primer/primitives/dist/css/functional/typography/typography.css';
+@import '@primer/primitives/dist/css/functional/motion/motion.css';
+
+/*
+ * Port Baseline: @primer/react@38.40.0
+ * Source: packages/react/src/BaseStyles.module.css
+ * https://github.com/primer/react/blob/%40primer/react%4038.40.0/packages/react/src/BaseStyles.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ *
+ * Port changes:
+ * - The rules of the `.BaseStyles` wrapper element apply to `body`, because the
+ *   Base Styles ship as a global stylesheet instead of a wrapper Component.
+ *   `body` also gets Primer's body font size and the default background color,
+ *   as in @primer/css and on github.com, and the global `body { margin: 0; }`
+ *   rule is merged into that rule.
+ * - The `.focus-visible` polyfill branch (`:not(:global(.focus-visible))`) is dropped;
+ *   every supported browser has `:focus-visible`.
+ * - The legacy `--color-accent-fg` fallback of the link color is dropped.
+ * - The default link styling skips links that carry an ngx-primer class (`pr-`)
+ *   instead of a Primer React class (`prc-`).
+ */
+
+* {
+  box-sizing: border-box;
+}
+
+table {
+  /* stylelint-disable-next-line primer/borders */
+  border-collapse: collapse;
+}
+
+[data-color-mode='light'] input {
+  color-scheme: light;
+}
+
+[data-color-mode='dark'] input {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: light) {
+  [data-color-mode='auto'][data-light-theme*='light'] {
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-color-mode='auto'][data-dark-theme*='dark'] {
+    color-scheme: dark;
+  }
+}
+
+[role='button']:focus:not(:focus-visible),
+[role='tabpanel'][tabindex='0']:focus:not(:focus-visible),
+button:focus:not(:focus-visible),
+summary:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+[tabindex='0']:focus:not(:focus-visible),
+details-dialog:focus:not(:focus-visible) {
+  outline: none;
+}
+
+body {
+  margin: 0;
+  font-family: var(--BaseStyles-fontFamily, var(--fontStack-system));
+  font-size: var(--text-body-size-medium);
+  /* stylelint-disable-next-line primer/typography */
+  line-height: var(--BaseStyles-lineHeight, 1.5);
+  /* stylelint-disable-next-line primer/colors */
+  color: var(--BaseStyles-fgColor, var(--fgColor-default));
+  background-color: var(--bgColor-default);
+
+  /* Low-specificity default link styling */
+  :where(a:not([class*='pr-'])) {
+    color: var(--fgColor-accent);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

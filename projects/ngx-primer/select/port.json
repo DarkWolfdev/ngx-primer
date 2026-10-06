@@ -1,0 +1,15 @@
+{
+  "component": "Select",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/select/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    { "source": "Select/Select.module.css", "port": "select.css" },
+    {
+      "source": "internal/components/TextInputWrapper.module.css",
+      "port": "../internal/text-input-wrapper.css"
+    }
+  ],
+  "metadata": ["select"]
+}

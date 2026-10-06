@@ -1,0 +1,4 @@
+.Banner {
+  display: grid;
+  padding: var(--base-size-8);
+}

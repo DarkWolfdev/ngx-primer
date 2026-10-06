@@ -1,0 +1,23 @@
+{
+  "component": "TextInput",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/text-input/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [
+    {
+      "source": "internal/components/TextInputWrapper.module.css",
+      "port": "../internal/text-input-wrapper.css"
+    },
+    {
+      "source": "internal/components/UnstyledTextInput.module.css",
+      "port": "text-input-frame.css"
+    },
+    {
+      "source": "internal/components/TextInputInnerAction.module.css",
+      "port": "text-input-frame.css"
+    },
+    { "source": "Button/ButtonBase.module.css", "port": "../internal/button.css" }
+  ],
+  "metadata": ["text_input"]
+}

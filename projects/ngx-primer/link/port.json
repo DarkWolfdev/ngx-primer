@@ -1,0 +1,9 @@
+{
+  "component": "Link",
+  "status": "experimental",
+  "reference": "https://primer.style/product/components/link/",
+  "portBaseline": "38.40.0",
+  "primerStatus": "alpha",
+  "cssModules": [{ "source": "Link/Link.module.css", "port": "link.css" }],
+  "metadata": ["link"]
+}

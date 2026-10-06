@@ -1,0 +1,8 @@
+/*
+ * The host element generates no box: the <svg> inside lays out exactly like the <svg> that
+ * Primer React renders, also as a flex or grid item (Leading Visual, Trailing Visual).
+ * No Primer React CSS Module to port: @primer/octicons-react styles the <svg> with attributes.
+ */
+.pr-Octicon {
+  display: contents;
+}

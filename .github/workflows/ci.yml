@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint (ESLint, Stylelint, Prettier)
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests (Seam 1)
+        run: npm test
+
+      - name: Port Drift script tests (Seam 3)
+        run: npm run test:port-drift
+
+      - name: Docs registry script tests (Seam 3)
+        run: npm run test:docs-registry
+
+      - name: Reference Comparison script tests
+        run: npm run test:reference
+
+      - name: Octicon generator tests (Seam 3)
+        run: npm run test:octicons
+
+      - name: Compile checks (templates that must not compile)
+        run: npm run test:compile-checks
+
+      - name: Build library
+        run: npm run build:lib
+
+      - name: Octicon bundle check (an app keeps only the Octicons it imports)
+        run: npm run test:octicons-bundle
+
+      - name: Build docs
+        run: npm run build:docs
+
+  # Seam 2: axe and screenshots of every docs example, in the official Playwright image
+  # (the same image `npm run e2e:update` uses locally, so screenshots match pixel for pixel).
+  playwright-version:
+    name: Playwright version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: version
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")" >> "$GITHUB_OUTPUT"
+
+  e2e:
+    name: e2e (axe, screenshots)
+    needs: playwright-version
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: npm ci
+
+      - name: Build docs
+        run: npm run build:docs
+
+      - name: Seam 2 (Playwright)
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+
+  # The packed package in a freshly generated Angular app with SSR: install, build, prerender,
+  # server-render, hydrate in Chromium (`npm run smoke`, see CONTRIBUTING.md).
+  smoke:
+    name: Smoke test (new Angular app with SSR)
+    needs: playwright-version
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@v5
+
+      - run: npm ci
+
+      - name: Smoke test
+        run: npm run smoke -- --browser

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "components": {
+    "button": {
+      "id": "button",
+      "name": "Button",
+      "status": "alpha",
+      "props": [
+        {
+          "name": "variant",
+          "type": "'default' | 'primary' | 'danger' | 'invisible'",
+          "defaultValue": "'default'"
+        },
+        { "name": "size", "type": "'small' | 'medium' | 'large'", "defaultValue": "'medium'" },
+        { "name": "sx", "type": "SystemStyleObject", "deprecated": true },
+        {
+          "name": "block",
+          "type": "boolean",
+          "defaultValue": "false",
+          "description": "Old description"
+        }
+      ]
+    },
+    "spinner": {
+      "id": "spinner",
+      "name": "Spinner",
+      "status": "alpha",
+      "props": [{ "name": "size", "type": "'small' | 'medium' | 'large'" }]
+    },
+    "banner": {
+      "id": "banner",
+      "name": "Banner",
+      "status": "alpha",
+      "props": [{ "name": "variant", "type": "'critical' | 'info'", "defaultValue": "'info'" }],
+      "subcomponents": [
+        { "name": "Banner.Title", "props": [{ "name": "as", "type": "'h2' | 'h3'" }] }
+      ]
+    },
+    "label": {
+      "id": "label",
+      "name": "Label",
+      "status": "alpha",
+      "props": [{ "name": "variant", "type": "'default' | 'primary'" }]
+    }
+  }
+}

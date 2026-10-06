@@ -1,0 +1,10 @@
+/*
+ * Port Baseline: @primer/react@1.0.0
+ * Source: packages/react/src/Spinner/Spinner.module.css
+ * https://github.com/primer/react/blob/%40primer/react%401.0.0/packages/react/src/Spinner/Spinner.module.css
+ *
+ * Copyright (c) 2018 GitHub, Inc. Licensed under the MIT License, see THIRD_PARTY_LICENSES.
+ */
+.pr-Spinner {
+  display: block;
+}

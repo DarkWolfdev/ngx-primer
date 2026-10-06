@@ -1,0 +1,9 @@
+{
+  "component": "VisuallyHidden",
+  "status": "experimental",
+  "portBaseline": "38.40.0",
+  "cssModules": [
+    { "source": "VisuallyHidden/VisuallyHidden.module.css", "port": "visually-hidden.css" }
+  ],
+  "metadata": []
+}
