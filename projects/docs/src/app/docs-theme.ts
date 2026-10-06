@@ -123,7 +123,8 @@ export class DocsTheme {
       loaded = new Promise<void>((resolve) => {
         const link = this.document.createElement('link');
         link.rel = 'stylesheet';
-        // Relative to <base href>, like the other bundles.
+        // Relative to <base href>, like the other bundles. `outputHashing` leaves non-injected style
+        // bundles out, so the file keeps its `bundleName` in production builds too.
         link.href = `theme-${name.replaceAll('_', '-')}.css`;
         link.setAttribute('data-docs-theme', name);
         link.addEventListener('load', () => resolve());

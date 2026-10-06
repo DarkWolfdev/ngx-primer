@@ -131,6 +131,10 @@ export class PrTextInputFrame {
     loadStyles(PrTextInputFrameStyles);
   }
 
+  /**
+   * Also for clicks on the Trailing Action, as in Primer React's `TextInputWrapper`: after e.g.
+   * clearing the field with the mouse, the reader types on in the input.
+   */
   protected focusInput(event: MouseEvent): void {
     const input = this.inputElement()?.nativeElement;
     if (input && event.target !== input) input.focus();
