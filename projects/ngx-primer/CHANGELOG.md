@@ -1,5 +1,11 @@
 # ngx-primer
 
+## 0.1.1
+
+### Patch Changes
+
+- 1925c60: No changes to the package. This release is the first one published through npm Trusted Publishing.
+
 ## 0.1.0
 
 ### Minor Changes
