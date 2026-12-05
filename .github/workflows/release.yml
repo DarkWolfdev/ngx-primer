@@ -56,9 +56,10 @@ jobs:
       contents: write
       pull-requests: write
     steps:
+      # Keeps the checkout's credentials: the version action fetches and pushes the
+      # `changeset-release/main` branch with git, which fails without them ("could not read
+      # Username for 'https://github.com'").
       - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
 
       - uses: actions/setup-node@v5
         with:
